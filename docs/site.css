@@ -50,10 +50,17 @@ p{margin-top:.8em;text-wrap:pretty}
 #hops span{display:block;font-size:1.17vw;margin-top:.55em}
 #hops button:after,#nodes button:after,#checks span:after{content:"";position:absolute;top:110%;left:50%;width:1px;height:6.6svh;background:currentColor}
 #hops button:before,#nodes button:before{content:"";position:absolute;inset:100% -10% -11svh}
-#network .copy{top:16%;width:27%}
+#network .copy{top:14%;width:32%}
 #network p{font-size:.95em}
 #skill:before{display:block;content:"";width:3em;height:3px;margin:1.6em 0 1em;background:var(--a)}
-#skill p{font-size:.89em;margin-top:.55em}
+#skill p{font-size:.94em;line-height:1.48;margin-top:.55em;color:#f2f7fa}
+@media(aspect-ratio > 5/4){
+ #network .art>img{mask-image:linear-gradient(to right,transparent 32%,#0001 37%,black 46%)}
+ #network .copy{font-size:min(1.55vw,2.55svh)}
+ #network small{margin-bottom:.8em}
+ #skill:before{margin:1.1em 0 .8em}
+ #network .link{margin-top:1em}
+}
 #nodes button{--x:46%;--y:77%;font-weight:500}
 #nodes button:nth-child(2){--x:81%;--y:82%}
 #nodes button:last-child{--x:74%;--y:54%}
@@ -168,8 +175,9 @@ html:has(dialog[open]){overflow:hidden}
  #network .copy{top:10%}
  #network .link{margin-top:.7em}
  #network .art img{object-fit:fill}
- #nodes button{font-size:3.2vw}
  #skill:before{margin:.9em 0}
+ #skill p{line-height:1.4;font-size:.94em}
+ #nodes button{font-size:clamp(13px,3.4vw,20px);background:#000a}
  h3{font-size:1.35em}
  #checks span{font-size:2.8vw}
  #decision{width:100%;font-size:.92em;margin-top:1.4em}
@@ -191,6 +199,11 @@ html:has(dialog[open]){overflow:hidden}
  #nodes button,#checks span,#hops b{font-size:2vw}
  #hops span{display:block;font-size:1.8vw}
  #checks span{bottom:65%}
+}
+@media(max-aspect-ratio:5/4) and (max-height:680px){
+ #network .copy>p{display:none}
+ #network .art{height:40svh}
+ #skill:before{margin:.65em 0}
 }
 @media(max-height:540px) and (orientation:landscape){
  body,header,footer{font-size:2.8svh}small,dt,output{font-size:2.4svh}

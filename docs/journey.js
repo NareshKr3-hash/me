@@ -81,9 +81,9 @@ $('#timeline').onclick=()=>show('03 / Career','Full timeline',jobs.map(([when,jo
  b.style.cssText='--x:'+ [20.8,42,62.5,86][i]+'%;--y:'+ [44,51,57,65][i]+'%';
 });
 const skills=[
- ['Switching','I configure VLANs, access ports and trunks on Cisco and Aruba switches. I troubleshoot STP and EtherChannel issues.'],
- ['Firewall','I manage Palo Alto policies and renew certificates. I trace blocked connections in Panorama, Azure Firewall and Cisco ASA.'],
- ['Wireless','I configure access points and RF profiles, then check client associations and signal strength.'],
+ ['Switching','I configure VLANs, access ports and trunks on Cisco and Aruba switches. I use MAC tables and interface counters to isolate faults and troubleshoot STP and EtherChannel issues.'],
+ ['Firewall','I manage Palo Alto security policies in Panorama and renew firewall certificates. I trace blocked connections using Palo Alto and Azure Firewall logs and Cisco ASA packet-tracer.'],
+ ['Wireless','I configure access points and RF profiles on Cisco wireless LAN controllers. I use heat maps and signal readings to assess coverage and improve roaming between access points.'],
  ['Routing & WAN','I configure and troubleshoot OSPF, BGP and MPLS. When an SD-WAN link has connectivity issues, I check routing tables and use ping and traceroute to investigate latency and packet loss.'],
  ['Network monitoring','I monitor WAN links and bandwidth in PRTG, trace paths in IP Fabric and investigate website outages in Pingdom. I coordinate with ISPs when links go down.'],
  ['Voice & contact centres','I work with Five9 and Cisco Unified Communications Manager (CUCM). I create and schedule call queues, maintain interactive voice response (IVR) settings and manage extensions.'],
