@@ -67,10 +67,10 @@ const jobs=[
  ['2018 · Concentrix','Customer Technical Support','I helped customers troubleshoot Windows and Microsoft Office.'],
  ['2018 · Concentrix','Microsoft Community Moderator','I researched Windows issues for the global support community.'],
  ['2019 · Concentrix','Senior Escalation Engineer','I investigated complex Windows support cases.'],
- ['2020 · Concentrix','Service Desk Specialist','I worked with the Outlook deliverability team to investigate why emails missed the inbox.'],
- ['2021 · OSBIndia','Technical Support Engineer','I supported Active Directory, end users and network services through ServiceNow.'],
+ ['2020 · Concentrix','Service Desk Specialist','I worked with the Outlook team to investigate why emails failed to reach recipients’ inboxes.'],
+ ['2021 · OSBIndia','Technical Support Engineer','I managed Active Directory accounts, helped users resolve network issues and tracked incidents in ServiceNow.'],
  ['2023 · OSBIndia','Subject Matter Expert','I worked on hybrid Active Directory and Microsoft 365 migrations, trained new hires and coached support teams.'],
- ['2024 – present · OSBIndia','Network Engineer','I manage network changes and troubleshoot major incidents. My work includes wireless roaming, heat mapping, firewall upgrades and disaster recovery. Management recognised my investigations into DNS delays.']
+ ['2024 – present · OSBIndia','Network Engineer','I manage network changes and troubleshoot major incidents. I’ve enabled wireless roaming, mapped Wi-Fi coverage and upgraded firewalls. I’ve also received recognition from management for identifying DNS resolution delays.']
 ];
 $('#timeline').onclick=()=>show('03 / Career','Full timeline',jobs.map(([when,job,desc])=>[job,when+' — '+desc]));
 [0,4,5,6].forEach((j,i)=>{
@@ -87,11 +87,11 @@ const skills=[
  ['Routing & WAN','I configure and troubleshoot OSPF, BGP and MPLS. When an SD-WAN link has connectivity issues, I check routing tables and use ping and traceroute to investigate latency and packet loss.'],
  ['Network monitoring','I monitor WAN links and bandwidth in PRTG, trace paths in IP Fabric and investigate website outages in Pingdom. I coordinate with ISPs when links go down.'],
  ['Voice & contact centres','I work with Five9 and Cisco Unified Communications Manager (CUCM). I create and schedule call queues, maintain interactive voice response (IVR) settings and manage extensions.'],
- ['Identity & access','I use Cisco ISE RADIUS logs to diagnose authentication failures and work with 802.1X, MAB and endpoint groups.'],
+ ['Identity & access','I trace device MAC addresses in Cisco ISE RADIUS logs to find out why authentication failed. I also work with 802.1X, MAB and endpoint groups.'],
  ['DNS, DHCP & IPAM','I use Infoblox to manage reservations, review leases and diagnose DNS and IP allocation issues.'],
- ['Data centre','I monitor spine-leaf fabrics in Nexus Dashboard and NDFC, trace paths in IP Fabric and support cabling, failovers and DR exercises.'],
+ ['Data centre','I monitor spine-leaf fabrics in Cisco Nexus Dashboard and NDFC. I also help with cabling, failover tests and disaster recovery exercises.'],
  ['Remote access','I investigate GlobalProtect, Citrix and AVD connectivity using firewall logs and check access to Forcepoint proxy services.'],
- ['Operations','I handle P1/P2 incidents, root cause analysis, on-call support and change requests, including rollback planning and validation.']
+ ['Operations','I provide on-call support for P1 and P2 incidents and investigate their root causes. I plan rollbacks and check connectivity before and after network changes.']
 ];
 function node(i){
  select('#nodes',i);
@@ -101,17 +101,17 @@ skills.slice(0,3).forEach(([name],i)=>button('#nodes',name,()=>node(i)));
 node(2);
 $('#more').onclick=()=>show('04 / Network','Network operations',skills);
 $('#learning').onclick=()=>show('07 / Credentials','Continuous learning',[
- ['Security labs','I practise cybersecurity with Hack The Box, TryHackMe and TCM Security Academy.'],
- ['Independent study','I study CCNA topics, Palo Alto Networks and F5, and explore Python and AI through personal projects.'],
+ ['Security labs','I practise cybersecurity skills in labs on Hack The Box, TryHackMe and TCM Security Academy.'],
+ ['Independent study','I’m preparing for CCNP Enterprise. I’ve also studied CCNA topics, Palo Alto firewalls and F5 load balancing independently.'],
  ['Other credentials','C++ Certificate and NCC C Certificate.']
 ]);
 const projects=[
- ['Anaya AI','AI language model · 1B parameters','Anaya is an AI language model I develop locally. She can follow a conversation, apply corrections and answer questions about relationships and sequences. With calculation tools, she can also solve arithmetic word problems.','AI research',null,
-   ['Model sizes','Anaya’s current release has approximately 1 billion parameters. I also work with 360 million and 651 million parameter models to test how training changes affect reasoning and memory.']],
- ['Neti-Verse','Browser-based network simulator','Build a network, configure simulated routers and switches, then trace a packet hop by hop to see where it travels or gets dropped. I built labs for VLANs, routing and failover, plus CCNA and CCNP ENCOR practice exams.','Networking','https://neti-verse.buzz/'],
+ ['Anaya AI','AI language model · 1B parameters','Anaya is an AI language model I’m developing locally. She can follow a conversation, apply corrections and answer questions about relationships and sequences. She can also use calculation tools to solve arithmetic word problems.','AI research',null,
+   ['Model sizes','Anaya’s current release has approximately 1 billion parameters. I am also working with two smaller models, one with 360 million parameters and the other with 651 million. I’m testing how changes in training affect each model’s reasoning and memory.']],
+ ['Neti-Verse','Browser-based network simulator','I built Neti-Verse so you can configure simulated routers and switches, then trace packets hop by hop to see where they’re forwarded or dropped. It includes labs on VLANs, routing and failover, plus practice exams for CCNA and CCNP ENCOR.','Networking','https://neti-verse.buzz/'],
  ['Sniffra','Coming soon'],
  ['Windows Flash','PC cleaner for Windows 10 and 11','I built Windows Flash to help people clean up their PCs. The project site includes the utility and practical guides for troubleshooting slow Windows systems.','Windows utility','https://nareshkr3-hash.github.io/Windows-Flash/'],
- ['SkimMail','Visual inbox management','I built SkimMail to show which senders take up the most space in Gmail. The interactive map lets you organise messages in groups. The full Windows edition also supports reading and replying to messages.','Windows app','https://nareshkr3-hash.github.io/SkimMail/']
+ ['SkimMail','Visual inbox management','I built SkimMail to show which senders’ messages take up the most space in Gmail. You can use the interactive map to organise messages in groups. The full Windows edition also lets you read and reply to emails.','Windows app','https://nareshkr3-hash.github.io/SkimMail/']
 ];
 function project(i){
  select('#products',i);
