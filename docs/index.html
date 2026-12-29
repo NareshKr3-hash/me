@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Naresh Kumar — Network Engineer | Packet Journey</title>
+<meta name="description" content="Follow Naresh Kumar’s path through enterprise networking, cybersecurity and independent software projects.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/nk.svg">
+<link rel="stylesheet" href="site.css">
+<script defer src="journey.js"></script>
+</head>
+<body>
+<header>
+ <a href="#gateway" aria-label="Naresh Kumar • Home"><img src="assets/nk.svg" alt="NK"></a>
+ <nav><a href="#gateway">Journey</a><a href="#career">Experience</a><a href="#projects">Projects</a></nav>
+ <a class="pill" href="https://www.linkedin.com/in/nareshkr3/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+</header>
+<main>
+<section id="gateway" aria-label="Gateway">
+ <div class="art"><img src="assets/1.webp" alt="" fetchpriority="high"><i class="glow"></i></div>
+ <div class="copy">
+ <small>01　/　Gateway</small>
+ <h1>Naresh Kumar</h1>
+ <strong>Network Engineer</strong>
+ <p>Exploring cybersecurity and building<br> independent products.</p>
+ <a class="cta" href="#identity">Start the journey ↓</a>
+ </div>
+</section>
+<section id="identity" aria-label="Identity">
+ <div class="art"><img src="assets/2.webp" alt=""><i class="scan"></i></div>
+ <div class="copy"><small>02　/　Identity</small><h2>About me</h2>
+ <p>I’m Naresh, a network engineer working toward a career in cybersecurity.</p>
+ <p>I troubleshoot enterprise networks by day and build AI tools and software in my own time.</p>
+ <a class="link" href="#career">Follow my career ↓</a></div>
+</section>
+<section id="career" aria-label="Career">
+ <div class="art"><img src="assets/3.webp" alt=""><div id="hops"></div></div>
+ <div class="copy"><small>03　/　Career</small><h2>Career traceroute</h2>
+ <p>From technical support to enterprise networking.</p>
+ <button class="link" id="timeline">View full timeline ↗</button></div>
+</section>
+<section id="network" aria-label="Network expertise">
+ <div class="art"><img src="assets/4.webp" alt="" loading="lazy"><div id="nodes"></div></div>
+ <div class="copy"><small>04　/　Network</small><h2>Network<br> expertise</h2>
+ <p>Select a node to explore my work.</p>
+ <div id="skill" aria-live="polite"></div>
+ <button class="link" id="more">All network skills ↗</button></div>
+</section>
+<section id="security" aria-label="Firewall">
+ <div class="art"><img src="assets/5.webp" alt="" loading="lazy">
+ <div id="checks"><span>Traffic log</span><span>Policy match</span><span>Allow</span></div><i id="pulse"></i></div>
+ <div class="copy"><small>05　/　Firewall</small><h2>Security inspection</h2>
+ <p>I trace blocked traffic to the firewall rule that stopped it.</p>
+ <button class="pill" id="replay">Replay inspection ⟳</button>
+ <button class="link" id="scenario">Simulate block</button>
+ <div id="decision" role="status"></div></div>
+</section>
+<section id="projects" aria-label="Projects">
+ <div class="art"><img src="assets/6.webp" alt="" loading="lazy" id="chip"><i class="glow"></i></div>
+ <div class="copy"><small>06　/　Research lab</small><h2>Independent projects</h2>
+ <div id="products"></div></div>
+ <div id="product"><div id="summary" aria-live="polite"></div><button id="explore" class="link">Explore project ↗</button></div>
+</section>
+<section id="credentials" aria-label="Credentials">
+ <div class="art"><img src="assets/7.webp" alt="" loading="lazy"></div>
+ <div class="copy"><small>07　/　Credentials</small><h2>Education &amp; learning</h2>
+ <dl><dt>Degree</dt><dd>B.Sc. Computer Science</dd>
+ <dt>Course completed</dt><dd>Foundations of Cybersecurity <span>Google · Coursera</span></dd>
+ <dt>In progress</dt><dd>Cisco CCNP Enterprise</dd></dl>
+ <button class="link" id="learning">More learning ↗</button></div>
+</section>
+<section id="contact" aria-label="Destination">
+ <div class="art"><img src="assets/8.webp" alt="" loading="lazy"><i class="glow"></i></div>
+ <div class="copy"><small>08　/　Destination</small><h2>Let’s connect.</h2>
+ <p>Interested in networking, cybersecurity or building something together?</p>
+ <a class="cta" href="https://www.linkedin.com/in/nareshkr3/" target="_blank" rel="noopener noreferrer">Connect on LinkedIn ↗</a></div>
+</section>
+</main>
+<canvas aria-hidden="true"></canvas>
+<footer>
+ <output>01 / 08</output><nav aria-label="Chapters" id="rail"></nav>
+ <button id="next">Scroll ↓</button><button id="term" aria-label="Open terminal" title="Terminal (backtick)">&gt;_</button>
+</footer>
+<dialog id="details" aria-labelledby="title">
+ <button class="close" aria-label="Close">×</button><small id="category"></small>
+ <h2 id="title"></h2><div id="info"></div>
+</dialog>
+<dialog id="console" aria-label="Portfolio terminal">
+ <button class="close" aria-label="Close">×</button><small>NK　/　Portfolio terminal</small>
+ <pre id="log" aria-live="polite"></pre>
+ <form><label for="command">guest@naresh:~$</label><input id="command" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="100" autofocus></form>
+</dialog>
+</body>
+</html>

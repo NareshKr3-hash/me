@@ -1,0 +1,12 @@
+# Only files intended for public distribution belong in this repository.
+*
+!/.gitignore
+!/README.md
+!/docs/
+!/docs/.nojekyll
+!/docs/index.html
+!/docs/site.css
+!/docs/journey.js
+!/docs/assets/
+!/docs/assets/nk.svg
+!/docs/assets/[1-8].webp
