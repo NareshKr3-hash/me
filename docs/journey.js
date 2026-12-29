@@ -57,7 +57,7 @@ function show(category,title,rows,url){
   if(url){
     const a=document.createElement('a');
     a.href=url;a.target='_blank';a.rel='noopener noreferrer';
-    a.className='link';a.textContent='Visit Windows Flash ↗';
+    a.className='link';a.textContent='Visit '+title+' ↗';
     info.append(a);
   }
   details.showModal();
@@ -106,20 +106,35 @@ $('#learning').onclick=()=>show('07 / Credentials','Continuous learning',[
  ['Other credentials','C++ Certificate and NCC C Certificate.']
 ]);
 const projects=[
- ['Anaya AI','Language model research','I compare language model behaviour across training rounds. I use both fixed and fresh questions to check reasoning and whether earlier capabilities survive updates.','Research in progress'],
- ['Neti-Verse','Interactive network simulation','I built a lab for creating network topologies and tracing packets. It brings together PacketLab troubleshooting exercises and DSMP protocol experiments.','In development'],
- ['Sniffra','Software verification','I built a local test environment to compare expected and observed outputs. I track missed defects, false positives and skipped cases on fresh examples.','Research in progress'],
- ['Windows Flash','Windows maintenance and troubleshooting','I developed and released a Windows utility with a product website and troubleshooting guides for common performance problems.','Released','https://nareshkr3-hash.github.io/Windows-Flash/'],
- ['SkimMail','Visual inbox management','I built a desktop application that maps Gmail messages into a treemap. It supports folder navigation, filtering and PIN protection.','In development']
+ ['Anaya AI','AI language model · 1B parameters','Anaya is an AI language model I develop locally. She can follow a conversation, apply corrections and answer questions about relationships and sequences. With calculation tools, she can also solve arithmetic word problems.','AI research',null,
+   ['Model sizes','Anaya’s current release has approximately 1 billion parameters. I also work with 360 million and 651 million parameter models to test how training changes affect reasoning and memory.']],
+ ['Neti-Verse','Browser-based network simulator','Build a network, configure simulated routers and switches, then trace a packet hop by hop to see where it travels or gets dropped. I built labs for VLANs, routing and failover, plus CCNA and CCNP ENCOR practice exams.','Networking','https://neti-verse.buzz/'],
+ ['Sniffra','Coming soon'],
+ ['Windows Flash','PC cleaner for Windows 10 and 11','I built Windows Flash to help people clean up their PCs. The project site includes the utility and practical guides for troubleshooting slow Windows systems.','Windows utility','https://nareshkr3-hash.github.io/Windows-Flash/'],
+ ['SkimMail','Visual inbox management','I built SkimMail to show which senders take up the most space in Gmail. The interactive map lets you organise messages in groups. The full Windows edition also supports reading and replying to messages.','Windows app','https://nareshkr3-hash.github.io/SkimMail/']
 ];
 function project(i){
  select('#products',i);
- const [name,subtitle,desc,status,url]=projects[i];
+ const [name,subtitle,desc,status,url,extra]=projects[i];
  $('#chip').style.filter='hue-rotate('+[0,-40,65,162,-96][i]+'deg)';
  $('#summary').innerHTML='<h3>'+name+'</h3><p>'+subtitle+'</p>';
- $('#explore').onclick=()=>show('06 / '+status,name,[[subtitle,desc]],url);
+ const visit=$('#visit'), explore=$('#explore');
+ visit.hidden=!url;
+ if(url) visit.href=url;
+ else visit.removeAttribute('href');
+ visit.textContent=url?'Visit '+name+' ↗':'';
+ explore.hidden=!desc;
+ explore.textContent=extra?'Capabilities & model sizes':'Project details';
+ explore.onclick=desc?()=>show('06 / '+status,name,extra?[[subtitle,desc],extra]:[[subtitle,desc]],url):null;
 }
-projects.forEach(([name],i)=>button('#products',name,()=>project(i)));
+projects.forEach(([name,subtitle,desc],i)=>{
+ const item=button('#products',name,()=>project(i));
+ if(!desc){
+   const note=document.createElement('span');
+   note.textContent=subtitle;
+   item.append(note);
+ }
+});
 project(0);
 
 let blocked=false, timer;

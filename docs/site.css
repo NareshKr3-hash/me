@@ -98,6 +98,11 @@ p{margin-top:.8em;text-wrap:pretty}
 #products{margin-top:4svh;width:23vw}
 #products button{display:flex;justify-content:space-between;border-bottom:1px solid #aaa;width:100%;font-size:calc(2.16 * var(--u));font-weight:550;line-height:8.5svh}
 #products button:after{content:"↗";font-weight:400}
+#products button:has(span):after{display:none}
+#products button span{font-size:.48em;font-weight:500;letter-spacing:.02em}
+#product [hidden]{display:none}
+#visit{color:var(--a);margin-right:1.1em}
+#visit:hover{color:white}
 #product{left:37%;top:70%}
 #summary p,#product .link{margin-top:.45em}
 #projects .glow{left:64%;top:43%;width:17%;height:23%}
