@@ -64,54 +64,160 @@ function show(category,title,rows,url){
   details.scrollTop=0;
 }
 const jobs=[
- ['2018 · Concentrix','Customer Technical Support','I helped customers troubleshoot Windows and Microsoft Office.'],
- ['2018 · Concentrix','Microsoft Community Moderator','I researched Windows issues for the global support community.'],
- ['2019 · Concentrix','Senior Escalation Engineer','I investigated complex Windows support cases.'],
- ['2020 · Concentrix','Service Desk Specialist','I worked with the Outlook team to investigate why emails failed to reach recipients’ inboxes.'],
- ['2021 · OSBIndia','Technical Support Engineer','I managed Active Directory accounts, helped users resolve network issues and tracked incidents in ServiceNow.'],
- ['2023 · OSBIndia','Subject Matter Expert','I worked on hybrid Active Directory and Microsoft 365 migrations, trained new hires and coached support teams.'],
- ['2024 – present · OSBIndia','Network Engineer','I manage network changes and troubleshoot major incidents. I’ve enabled wireless roaming, mapped Wi-Fi coverage and upgraded firewalls. I’ve also received recognition from management for identifying DNS resolution delays.']
+ {
+  title:'Customer Technical Support',dates:'Mar 2018 – Sep 2018',company:'Concentrix',
+  intro:'I started in frontline support, guiding customers through Windows and Office problems over the phone.',
+  work:[
+   ['Windows recovery','When a PC failed to start, I guided the customer through boot and repair options. I also helped install updates manually when Windows Update failed.'],
+   ['Installation and activation','I resolved download, installation and licensing issues across several versions of Microsoft Office on Windows and Mac.'],
+   ['Endpoint protection','I helped customers diagnose problems with Windows Firewall and Windows Defender and worked with Windows registry settings.']
+  ]
+ },
+ {
+  title:'Microsoft Community Moderator',dates:'Sep 2018 – Sep 2019',company:'Concentrix',
+  intro:'I moderated Microsoft’s global Windows 10 community and researched issues reported by users and other moderators.',
+  work:[
+   ['Technical research','I investigated Windows 10 issues raised in community threads and turned my findings into troubleshooting steps that users could follow.'],
+   ['Peer support','Other moderators brought me threads that needed deeper research. I helped them work through the technical questions and identify what to suggest next.']
+  ]
+ },
+ {
+  title:'Senior Escalation Engineer',dates:'Oct 2019 – Feb 2020',company:'Concentrix',
+  intro:'I took over escalated Windows cases that the frontline team couldn’t resolve.',
+  work:[
+   ['Escalated incidents','I reviewed the symptoms and earlier troubleshooting, then investigated the Windows features and updates relevant to each case.'],
+   ['Case ownership','I prioritised unresolved cases against their agreed timelines and kept up with Windows releases so I could adapt troubleshooting steps as features changed.']
+  ]
+ },
+ {
+  title:'Service Desk Specialist',dates:'Feb 2020 – Sep 2021',company:'Concentrix',
+  intro:'On the Outlook deliverability team, I investigated why messages sent from clients’ IP addresses failed to reach recipients’ inboxes.',
+  work:[
+   ['Mail delivery investigations','I examined the sending IP addresses supplied by clients and worked with the Microsoft Outlook team to identify the cause of delivery failures.'],
+   ['Client communication','I responded to requests within a four-hour service level agreement, explained the findings and answered follow-up questions about the affected mail flow.']
+  ]
+ },
+ {
+  title:'Technical Support Engineer',dates:'Sep 2021 – Aug 2023',company:'OSBIndia',
+  intro:'I moved into enterprise IT at OSBIndia, supporting employees across account access, devices, applications and network connectivity.',
+  work:[
+   ['Identity and access','I managed Active Directory accounts and group policies and helped employees resolve access problems through remote support sessions.'],
+   ['Incident management','I tracked incidents and service requests in ServiceNow, diagnosed hardware, software and connectivity faults, and followed escalations through to resolution.'],
+   ['Endpoint support','I installed and configured systems, supported mobile devices and collaboration tools, and monitored backups and endpoint protection.'],
+   ['Documentation','I wrote technical procedures for the support team and user guides for employees who needed help with new applications.']
+  ]
+ },
+ {
+  title:'Subject Matter Expert',dates:'Aug 2023 – Dec 2024',company:'OSBIndia',
+  intro:'I worked on Azure and Exchange migrations and coached support engineers through the transition.',
+  recognition:'Management recognised my training sessions for helping new engineers become productive sooner.',
+  work:[
+   ['Hybrid identity','I helped move on-premises Active Directory to a hybrid environment, drawing on my experience supporting user accounts and access policies.'],
+   ['Cloud and email migrations','I coordinated transitions from on-premises infrastructure to Microsoft Azure and worked on Exchange and Microsoft 365 migrations.'],
+   ['Training and service quality','I developed onboarding sessions, ran refresher training and reviewed support calls and chats weekly. I used those reviews to coach engineers on technical troubleshooting and how they explained fixes to users.']
+  ]
+ },
+ {
+  title:'Network Engineer',dates:'Dec 2024 – Present',company:'OSBIndia',
+  intro:'I manage routing, switching, wireless access and firewall policies at OSBIndia. When connectivity fails, I trace the path from the user’s device to the service they need.',
+  recognition:'Management recognised me on several occasions for identifying delays in DNS resolution.',
+  work:[
+   ['When the VPN connects but the application won’t open','I filter Palo Alto traffic logs by the user’s GlobalProtect IP address to find the matching policy and see whether it blocked the connection. I use the same approach to investigate access to Citrix and Azure Virtual Desktop.'],
+   ['Firewall administration','I manage policies in Panorama and on individual Palo Alto firewalls, renew certificates annually and review threat IDs, severity and the action taken by each security profile. I also check Azure Firewall logs and use Cisco ASA packet-tracer to investigate blocked traffic.'],
+   ['Wireless roaming and coverage','I enabled roaming so users could move between access points while staying connected. I created Wi-Fi heat maps to assess coverage. On Cisco wireless controllers, I configure RF profiles and check each client’s access point and signal strength.'],
+   ['Routing, switching and WAN','I configure OSPF, BGP and MPLS and troubleshoot SD-WAN connectivity. On Cisco and Aruba switches, I manage VLANs and trunks and investigate STP and EtherChannel faults. I use PRTG and IP Fabric to narrow down packet loss before working with the ISP.'],
+   ['Network access and addressing','I trace a device’s MAC address through Cisco ISE RADIUS logs to identify failed authentication and the policy that applied. In Infoblox, I investigate DNS and IP allocation issues, review DHCP leases and manage reservations.'],
+   ['Data centres and resilience','I’ve worked on data centre cabling and configuration, office relocations, firewall upgrades, planned shutdowns, failover tests and disaster recovery exercises. I monitor spine-leaf fabric health and interface alarms in Nexus Dashboard and NDFC.'],
+   ['Incident and change ownership','I provide on-call support for P1 and P2 incidents, join incident bridges and coordinate escalations with vendors. I investigate root causes, prepare implementation and rollback plans, take changes through CAB review and verify connectivity before and after each change.'],
+   ['Voice and contact centres','I support Five9 and Cisco Unified Communications Manager. I create and schedule call queues, maintain interactive voice response settings and manage extensions.']
+  ]
+ }
 ];
-$('#timeline').onclick=()=>show('03 / Career','Full timeline',jobs.map(([when,job,desc])=>[job,when+' — '+desc]));
+const historyDialog=$('#history'), picker=$('#role-picker');
+historyDialog.querySelector('.close').onclick=()=>historyDialog.close();
+function displayRole(i){
+ const job=jobs[i], article=$('#role');
+ picker.value=String(i);
+ select('#roles',jobs.length-1-i);
+ article.replaceChildren();
+ function add(tag,text,style=''){
+   const el=document.createElement(tag);
+   el.textContent=text;
+   el.className=style;
+   article.append(el);
+ }
+ add('small',job.company+'  /  '+job.dates);
+ add('h3',job.title);
+ add('p',job.intro,'intro');
+ if(job.recognition)add('p',job.recognition,'recognition');
+ for(const [heading,body] of job.work){
+   add('h4',heading);
+   add('p',body);
+ }
+ article.scrollTop=0;
+}
+function openRole(i){
+ displayRole(i);
+ historyDialog.showModal();
+ const activeRole=$('#roles [aria-pressed=true]');
+ if(activeRole.offsetWidth)activeRole.scrollIntoView({block:'nearest',behavior:'instant'});
+}
+for(let i=jobs.length-1;i>=0;i--){
+ const {title,dates,company}=jobs[i];
+ const item=button('#roles',title,()=>displayRole(i));
+ const meta=document.createElement('span');
+ meta.textContent=company+' · '+dates;
+ item.append(meta);
+ picker.add(new Option(title+' · '+dates.slice(4,8),i));
+}
+picker.onchange=()=>displayRole(Number(picker.value));
+$('#timeline').onclick=()=>openRole(jobs.length-1);
 [0,4,5,6].forEach((j,i)=>{
- const [when,job,desc]=jobs[j];
- const b=button('#hops','',()=>show(when,job,[['My role',desc]]));
- b.innerHTML='<b>'+when.slice(0,4)+'<em>　/　'+when.split(' · ')[1]+'</em></b><span>'+(j?job:'Technical Support')+'</span>';
- b.ariaLabel=when+' '+job;
+ const {dates,title,company}=jobs[j];
+ const b=button('#hops','',()=>openRole(j));
+ b.innerHTML='<b>'+dates.slice(4,8)+'<em>　/　'+company+'</em></b><span>'+(j?title:'Technical Support')+'</span>';
+ b.ariaLabel=dates+' '+company+' '+title;
  b.style.cssText='--x:'+ [20.8,42,62.5,86][i]+'%;--y:'+ [44,51,57,65][i]+'%';
 });
 const skills=[
- ['Switching','I configure VLANs, access ports and trunks on Cisco and Aruba switches. I use MAC tables and interface counters to isolate faults and troubleshoot STP and EtherChannel issues.'],
- ['Firewall','I manage Palo Alto security policies in Panorama and renew firewall certificates. I trace blocked connections using Palo Alto and Azure Firewall logs and Cisco ASA packet-tracer.'],
- ['Wireless','I configure access points and RF profiles on Cisco wireless LAN controllers. I use heat maps and signal readings to assess coverage and improve roaming between access points.'],
- ['Routing & WAN','I configure and troubleshoot OSPF, BGP and MPLS. When an SD-WAN link has connectivity issues, I check routing tables and use ping and traceroute to investigate latency and packet loss.'],
- ['Network monitoring','I monitor WAN links and bandwidth in PRTG, trace paths in IP Fabric and investigate website outages in Pingdom. I coordinate with ISPs when links go down.'],
- ['Voice & contact centres','I work with Five9 and Cisco Unified Communications Manager (CUCM). I create and schedule call queues, maintain interactive voice response (IVR) settings and manage extensions.'],
- ['Identity & access','I trace device MAC addresses in Cisco ISE RADIUS logs to find out why authentication failed. I also work with 802.1X, MAB and endpoint groups.'],
- ['DNS, DHCP & IPAM','I use Infoblox to manage reservations, review leases and diagnose DNS and IP allocation issues.'],
- ['Data centre','I monitor spine-leaf fabrics in Cisco Nexus Dashboard and NDFC. I also help with cabling, failover tests and disaster recovery exercises.'],
- ['Remote access','I investigate GlobalProtect, Citrix and AVD connectivity using firewall logs and check access to Forcepoint proxy services.'],
- ['Operations','I provide on-call support for P1 and P2 incidents and investigate their root causes. I plan rollbacks and check connectivity before and after network changes.']
+ ['Switching','When a device loses connectivity, I check its VLAN and trace its location using MAC tables. I then review interface errors and packet drops on Cisco or Aruba switches.'],
+ ['Firewall','If a VPN user can’t reach an application, I check which Palo Alto policy matched the session. On Cisco ASA, I use packet-tracer to identify where traffic would be dropped.'],
+ ['Wireless','To investigate roaming issues, I use the client’s MAC address to identify its access point on the wireless controller. I compare signal strength with Wi-Fi heat maps.']
+];
+const operations=[
+ ['LAN switching','I configure VLANs, access ports and trunks on Cisco and Aruba switches. I compare MAC tables with ARP entries to locate endpoints and investigate Spanning Tree and EtherChannel faults.'],
+ ['Routing and WAN','I configure and troubleshoot OSPF, BGP, MPLS and SD-WAN. To investigate packet loss, I compare routing tables and traceroute results with link utilisation and latency in PRTG.'],
+ ['Wireless coverage','I configured roaming and created Wi-Fi heat maps to assess coverage. I manage access points and RF profiles on Cisco wireless LAN controllers and trace client associations by MAC address.'],
+ ['Network access control','I configure Cisco ISE policy sets and authorisation profiles for wired and wireless access. I use RADIUS live logs to distinguish failed authentication from an unexpected authorisation decision.'],
+ ['Device identity','I manage endpoint groups, guest access and certificate-based authentication. My work includes 802.1X, MAC Authentication Bypass, posture checks and TACACS+ administration.'],
+ ['Firewall policy and threat prevention','I manage policies in Panorama and on individual Palo Alto firewalls. I review threat logs to identify the vulnerability signature and the action taken by the security profile. I also renew firewall certificates annually.'],
+ ['Remote and application access','I investigate GlobalProtect, Citrix and Azure Virtual Desktop connectivity. I check Azure Firewall rule matches, test Cisco ASA access lists with packet-tracer and verify that clients can retrieve the Forcepoint proxy configuration.'],
+ ['DNS and IP addressing','In Infoblox, I manage DHCP reservations, review leases and check address availability. I use nslookup to investigate slow DNS responses and Test-NetConnection to check whether a service is reachable.'],
+ ['Monitoring and diagnostics','I trace traffic paths in IP Fabric, investigate Pingdom availability alerts and monitor WAN links in PRTG. When I need to examine individual packets, I use Wireshark.'],
+ ['Data centre resilience','I monitor spine-leaf topology, interface alarms and fabric health in Nexus Dashboard and NDFC. I’ve worked on cabling, planned shutdowns, failover tests and disaster recovery exercises.'],
+ ['Voice and contact centres','I configure call queues, schedules and interactive voice response menus in Five9 and manage extensions in Cisco Unified Communications Manager.'],
+ ['Incidents and change management','I handle P1 and P2 incidents, coordinate with ISPs and vendor support teams, and document root causes. For planned changes, I prepare implementation and rollback plans in ServiceNow and validate connectivity before and after the work.']
 ];
 function node(i){
  select('#nodes',i);
  $('#skill').innerHTML='<h3>'+skills[i][0]+'</h3><p>'+skills[i][1]+'</p>';
 }
-skills.slice(0,3).forEach(([name],i)=>button('#nodes',name,()=>node(i)));
+skills.forEach(([name],i)=>button('#nodes',name,()=>node(i)));
 node(2);
-$('#more').onclick=()=>show('04 / Network','Network operations',skills);
-$('#learning').onclick=()=>show('07 / Credentials','Continuous learning',[
- ['Security labs','I practise cybersecurity skills in labs on Hack The Box, TryHackMe and TCM Security Academy.'],
- ['Independent study','I’m preparing for CCNP Enterprise. I’ve also studied CCNA topics, Palo Alto firewalls and F5 load balancing independently.'],
- ['Other credentials','C++ Certificate and NCC C Certificate.']
+$('#more').onclick=()=>show('04 / Network','Network operations',operations);
+$('#learning').onclick=()=>show('07 / Credentials','Technical training',[
+ ['Cisco CCNP Enterprise · In progress','I’m studying enterprise routing and switching, with a focus on OSPF, BGP and SD-WAN. These are technologies I also configure and troubleshoot at work.'],
+ ['Cybersecurity','I completed Google’s Foundations of Cybersecurity course on Coursera. I continue to practise in labs on Hack The Box, TryHackMe and TCM Security Academy.'],
+ ['Independent study','My self-study has covered the CCNA syllabus, Palo Alto firewall administration and F5 load balancing.'],
+ ['Additional qualifications','C++ Certificate and NCC C Certificate']
 ]);
 const projects=[
- ['Anaya AI','AI language model · 1B parameters','Anaya is an AI language model I’m developing locally. She can follow a conversation, apply corrections and answer questions about relationships and sequences. She can also use calculation tools to solve arithmetic word problems.','AI research',null,
-   ['Model sizes','Anaya’s current release has approximately 1 billion parameters. I am also working with two smaller models, one with 360 million parameters and the other with 651 million. I’m testing how changes in training affect each model’s reasoning and memory.']],
- ['Neti-Verse','Browser-based network simulator','I built Neti-Verse so you can configure simulated routers and switches, then trace packets hop by hop to see where they’re forwarded or dropped. It includes labs on VLANs, routing and failover, plus practice exams for CCNA and CCNP ENCOR.','Networking','https://neti-verse.buzz/'],
+ ['Anaya AI','AI language model · 1B parameters','I’m developing Anaya, a language model that follows conversations, incorporates corrections and answers questions about relationships and sequences. She can use calculation tools to solve arithmetic word problems.','AI research',null,
+   ['Model sizes','Anaya has approximately 1 billion parameters. I am also working with two smaller models of 360 million and 651 million parameters. After each training round, I repeat earlier questions and introduce new ones to test reasoning and retention.']],
+ ['Neti-Verse','Browser-based network simulator','In Neti-Verse, you can configure routers and switches in a browser and follow a packet across the topology to identify where it drops. It includes labs on VLANs, routing and failover, plus practice exams for CCNA and CCNP ENCOR.','Networking','https://neti-verse.buzz/'],
  ['Sniffra','Coming soon'],
- ['Windows Flash','PC cleaner for Windows 10 and 11','I built Windows Flash to help people clean up their PCs. The project site includes the utility and practical guides for troubleshooting slow Windows systems.','Windows utility','https://nareshkr3-hash.github.io/Windows-Flash/'],
- ['SkimMail','Visual inbox management','I built SkimMail to show which senders’ messages take up the most space in Gmail. You can use the interactive map to organise messages in groups. The full Windows edition also lets you read and reply to emails.','Windows app','https://nareshkr3-hash.github.io/SkimMail/']
+ ['Windows Flash','PC cleaner for Windows 10 and 11','Windows Flash combines a cleanup utility for Windows 10 and 11 with step-by-step guides for diagnosing slow PCs.','Windows utility','https://nareshkr3-hash.github.io/Windows-Flash/'],
+ ['SkimMail','Gmail storage visualisation','SkimMail maps Gmail storage by sender so you can identify which messages occupy the most space and organise them in groups. The full Windows edition also supports reading and replying to messages.','Windows app','https://nareshkr3-hash.github.io/SkimMail/']
 ];
 function project(i){
  select('#products',i);
@@ -141,15 +247,15 @@ let blocked=false, timer;
 function inspect(){
  clearTimeout(timer);
  $('#security').classList.toggle('block',blocked);
- $('#scenario').textContent=blocked?'Simulate allow':'Simulate block';
+ $('#scenario').textContent=blocked?'Show allowed traffic':'Show denied traffic';
  $('#checks span:last-child').textContent=blocked?'Deny':'Allow';
  const result=$('#decision'),pulse=$('#pulse');
- result.textContent='Demo · Checking the matching policy…';
+ result.textContent='Simulation · Matching the session to a policy…';
  pulse.getAnimations().forEach(a=>a.cancel());
  const duration=reduced.matches?0:1550;
  if(duration) pulse.animate([{left:'30%',top:'57%',opacity:1},{left:'65%',top:'53%',opacity:1,offset:.65},{left:blocked?'77%':'96%',top:blocked?'52%':'45%',opacity:0}],duration);
  timer=setTimeout(()=>{
- result.textContent=blocked?'Demo · Denied. I check the VPN source IP, destination and matched rule in the traffic log.':'Demo · Allowed. If access still fails, I check DNS and the route to the destination.';
+ result.textContent=blocked?'Denied · I compare the matched rule with the access the user needs for this application.':'Allowed · The policy permits this session. I check DNS resolution and the route to the application next.';
  },duration);
 }
 $('#replay').onclick=inspect;
@@ -160,7 +266,7 @@ const help=[...commands.keys(),'clear','exit'].join('   ·   ');
 const log=$('#log'),input=$('#command'),historyLines=[];
 let cursor=0;
 $('#term').onclick=()=>{
- log.textContent='Portfolio navigation only. Type help for commands.\n\n'+help;
+ log.textContent='Enter a command to open a section. Use ↑ and ↓ for command history.\n\n'+help;
  input.value='';terminal.showModal();input.focus();
 };
 input.onkeydown=e=>{
