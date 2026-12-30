@@ -642,7 +642,12 @@ function inspect(){
  result.textContent='Simulation · Matching the session to a policy…';
  pulse.getAnimations().forEach(a=>a.cancel());
  const duration=reduced.matches?0:1550;
- if(duration) pulse.animate([{left:'30%',top:'57%',opacity:1},{left:'65%',top:'53%',opacity:1,offset:.65},{left:blocked?'77%':'96%',top:blocked?'52%':'45%',opacity:0}],duration);
+ const bump=riding&&blocked&&!reduced.matches;
+ if(riding){
+   ride.trace(bump);
+   if(reduced.matches)destination();
+ }
+ if(duration&&!bump) pulse.animate([{left:'30%',top:'57%',opacity:1},{left:'65%',top:'53%',opacity:1,offset:.65},{left:blocked?'77%':'96%',top:blocked?'52%':'45%',opacity:0}],duration);
  timer=setTimeout(()=>{
  result.textContent=blocked?'Denied · I compare the matched rule with the access the user needs for this application.':'Allowed · The policy permits this session. I check DNS resolution and the route to the application next.';
  },duration);
@@ -775,6 +780,7 @@ function flight(t,chapter){
 
 let riding=false,ride,queued=false,position,goal,lastFrame=0;
 function switchMode(enabled){
+ ride?.trace(false);
  riding=enabled;
  document.body.classList.toggle('riding',riding);
  if(riding&&!ride)ride=createVoyage($('#voyage'),$('#transit'),links,tasks);

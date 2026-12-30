@@ -350,6 +350,9 @@ body:not(.riding) :is(#voyage,#transit,#exit-ride,#open-map),
 .riding .scene .art>img{opacity:0}
 .riding .scene .glow,.riding .scene .art:before,.riding .scene .art:after{display:none!important}
 .riding #security.block .art:after{display:grid!important}
+.riding #security.courier .ping-target{visibility:hidden}
+.riding #security.courier #checks span:not(:last-child){bottom:26%}
+.riding #security.courier #checks span:not(:last-child):after{display:none}
 .riding #transit{position:fixed;left:50%;bottom:17%;transform:translateX(-50%);z-index:2;pointer-events:none;white-space:pre;text-align:center;font:500 clamp(11px,1.1vw,19px)/1.9 Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;text-shadow:0 1px 8px black}
 .riding #gateway small{color:#ffc17d}
 .riding #gateway .cta{background:#ffc17d}

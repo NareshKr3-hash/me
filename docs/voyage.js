@@ -154,7 +154,7 @@ function createVoyage(canvas,hud,links,tasks){
    path(rim,ink+'25',ink,2);
    glow(x,y,s*.83,ink,.25);
  }
- function packet(x,y,s,turn,carry,bank){
+ function packet(x,y,s,turn,carry,bank,reaction){
    c.save();
    c.translate(x,y);c.rotate(bank*carry);
    const m=model(0,0,s,turn,.33-.16*carry);
@@ -205,7 +205,7 @@ function createVoyage(canvas,hud,links,tasks){
      }
      const headY=-1.27-reach+.045*sin(T*4);
      const centre=p([0,headY,0]);
-     c.translate(...centre);c.rotate(-bank*.48+.048*sin(T*3));
+     c.translate(...centre);c.rotate(-bank*.48+.048*sin(T*3)+(reaction?.tilt||0));
      c.scale(s*(1-.22*abs(turn)),s);
      function shell(x,y,w,h,r,fill,stroke){
        c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();
@@ -222,15 +222,86 @@ function createVoyage(canvas,hud,links,tasks){
      c.translate(-turn*.24,0);
      shell(-.79,-.395,1.58,.79,.34,'#01090f','#729aaf');
      shell(-.61,-.33,1.15,.035,.017,'#a4edff55');
-     const blink=1-.93*pow(max(0,cos(T*2.2)),120);
-     const gaze=bank*.65+.055*sin(T*3);
+     const blink=reaction?reaction.blink:1-.93*pow(max(0,cos(T*2.2)),120);
+     const gaze=reaction?reaction.gaze:bank*.65+.055*sin(T*3);
      for(const side of [-1,1]){
        const x=side*.26+gaze;
-       glow(x,0,.35,'#00ffff',.49*blink);
-       shell(x-.086,-.17*blink,.172,.34*blink,.086,'#91ffff','#37faff');
+       const eye=blink*(1+side*.38*(reaction?.puzzle||0));
+       glow(x,0,.35,'#00ffff',.49*eye);
+       shell(x-.086,-.17*eye,.172,.34*eye,.086,'#91ffff','#37faff');
      }
    }
    c.restore();
+ }
+ const firewall=document.querySelector('#security'),deck=firewall.querySelector('.art');
+ const glassPanels=[];
+ let deniedAt=null;
+ function trace(deny){
+   deniedAt=deny?performance.now()/1000:null;
+   firewall.classList.toggle('courier',deny);
+ }
+ const beamY=v=>.61-(v-.13)*.15/.84;
+ const courierSize=(w,h)=>min(w/1.78,h)*(mobile?.072:.0792);
+ // Draw the near half of the glass over the incoming side of the courier.
+ function glassPass(m,strength){
+   const face=(a,b)=>[[a,-.48],[b,-.48],[b,.48],[a,.48]].map(([x,y])=>m.project([x,y,-.018]));
+   c.save();
+   c.globalAlpha=strength;
+   const sheen=c.createLinearGradient(...m.project([-.26,0,-.018]),...m.project([.04,0,-.018]));
+   sheen.addColorStop(0,'#fe757535');
+   sheen.addColorStop(.78,'#ff87875c');
+   sheen.addColorStop(.87,'#fff4e794');
+   sheen.addColorStop(1,'#ff888800');
+   path(face(-.26,.04),sheen);
+   for(let j=-4;j<=4;j++)m.line([[-.25,j*.1,-.02],[0,j*.1,-.02]],'#ffdede88',1);
+   m.line([[-.26,-.48,-.018],[-.26,.48,-.018]],'#ffbbbb',1.3);
+   c.restore();
+ }
+ function rebound(elapsed,homeX,homeSize){
+   // Two attempts against the same rule. The packet never crosses the deny gate.
+   const t=elapsed,first=1.55,retry=4.35;
+   const ramp=(start,duration)=>smooth((t-start)/duration);
+   const bell=(centre,width)=>Math.exp(-(((t-centre)/width)**2));
+   const show=ramp(.05,.45)*(1-ramp(5.3,.46));
+   const puzzle=ramp(1.93,.38)*(1-ramp(3.35,.34));
+   const recoil=bell(first+.09,.13)+bell(retry+.08,.12);
+   const w=deck.offsetWidth,h=deck.offsetHeight;
+   const s=courierSize(w,h);
+   const gate=deck.offsetLeft+w*.79;
+   const contact=gate-s*.91;
+   const bounce=t<retry?first:retry;
+   const dt=max(0,t-bounce);
+   const approach=t<first?pow(clamp((t-.22)/(first-.22)),1.38):1;
+   const backoff=(1-Math.exp(-dt*6))*(1+.28*sin(dt*9)*Math.exp(-dt*1.8));
+   const runup=t<retry?1+.33*ramp(3.47,.36)-1.33*pow(clamp((t-3.83)/.52),2):1;
+   const returnHome=ramp(4.97,.93);
+   const px=homeX+((contact-homeX)*approach-(contact-deck.offsetLeft-w*.565)*backoff*runup)*(1-returnHome);
+   const py=deck.offsetTop+h*beamY((px-deck.offsetLeft)/w)-s*(.19*recoil+.06*puzzle);
+   const pose={
+     tilt:.34*puzzle-.35*recoil+.15*bell(3.8,.2),
+     gaze:.16-.32*bell(2.62,.25)-.14*bell(2.95,.22),
+     blink:1-.92*max(bell(first+.05,.085),bell(retry+.05,.09),bell(2.34,.06),bell(2.55,.06)),
+     puzzle
+   };
+   packet(px,py,homeSize+(s-homeSize)*show,-.29+.27*puzzle,show,.13-.42*recoil-.16*puzzle,pose);
+   for(const {m,cx} of glassPanels)glassPass(m,smooth(1-abs(px-cx)/(1.8*s)));
+   if(puzzle>0){
+     c.save();c.globalAlpha=puzzle;
+     c.translate(px-s*1.28,py-s*(1.59+.34*puzzle));c.rotate(-.17);
+     c.font='bold '+s*.85+'px Arial';c.textAlign='center';
+     c.shadowColor='#ffba56';c.shadowBlur=12;c.fillStyle='#ffdf97';c.fillText('?',0,0);c.restore();
+   }
+   if(t>=first&&dt<.4){
+     const f=dt/.4;
+     c.save();c.globalAlpha=(1-f)**2;
+     const y=deck.offsetTop+h*beamY(.79);
+     glow(gate,y,s*1.5,'#ff7666');
+     for(let k=0;k<11;k++){
+       const angle=k*2.4,dx=cos(angle),dy=sin(angle),r=s*(.13+f*(1.1+k%3*.32));
+       path([[gate+dx*r*.55,y+dy*r*.55],[gate+dx*r,y+dy*r]],null,'#fff4b7',s*.036);
+     }
+     c.restore();
+   }
  }
  function station(i,travel){
    const art=document.querySelectorAll('section .art')[i];
@@ -288,9 +359,10 @@ function createVoyage(canvas,hud,links,tasks){
      const colour=document.querySelector('#security.block')?'#ff6869':'#53ffbe';
      path([[x(.13),y(.61)],[x(.97),y(.46)]],null,colour,2);
      for(const [n,v] of [.48,.65,.79].entries()){
-       const m=model(x(v),y(.54-.036*n),U*.32,.48+sway,.13);
+       const m=model(x(v),y(beamY(v)),U*.32,.48+sway,.13);
        m.box(0,0,0,.52,.96,.035,colour+'aa',colour+'25',colour);
        for(let j=0;j<9;j++)m.line([[-.25,-.4+j*.1,-.02],[.25,-.4+j*.1,-.02]],colour+'45',1);
+       if(deniedAt!==null&&n<2)glassPanels.push({m,cx:x(v)});
        if(n===2&&colour!=='#ff6869')m.line([[-.12,0,-.04],[-.03,.1,-.04],[.15,-.14,-.04]],colour,3);
      }
    }else if(i===5){
@@ -327,6 +399,7 @@ function createVoyage(canvas,hud,links,tasks){
  function draw(at,time,speed,quiet){
    T=time;motion=speed;
    const i=Math.round(at),fraction=at-i,d=abs(fraction),travel=smooth(d/.4);
+   if(deniedAt!==null&&(quiet||abs(at-4)>.05||time-deniedAt>=5.9))trace(false);
    const centre=mobile?[.5,.72]:[[.75,.46],[.72,.41],[.68,.53],[.68,.47],[.66,.51],[.69,.44],[.74,.46],[.5,.66]][i];
    X=W*(centre[0]*(1-travel)+.5*travel);
    Y=H*(centre[1]*(1-travel)+.49*travel);
@@ -344,6 +417,7 @@ function createVoyage(canvas,hud,links,tasks){
    const shade=mobile?c.createLinearGradient(0,0,0,H):i===7?c.createLinearGradient(0,0,0,H):c.createLinearGradient(0,0,W,0);
    shade.addColorStop(0,'#01050afb');shade.addColorStop(mobile?.41:.32,'#01050ae6');shade.addColorStop(mobile?.69:.66,'#00000000');
    c.globalAlpha=darkness;c.fillStyle=shade;c.fillRect(0,0,W,H);c.globalAlpha=1;
+   glassPanels.length=0;
    if(d<.245){
      c.save();c.globalAlpha=1-smooth(d/.245);
      const scale=1+fraction*(fraction>0?5:3);
@@ -351,14 +425,16 @@ function createVoyage(canvas,hud,links,tasks){
      station(i,fraction);c.restore();
    }
    const mixed=smooth(d/.29),[ax,ay]=anchors[i];
-   const px=W*((mobile?.5:ax)*(1-mixed)+(.5+.052*sin(at*tau))*mixed);
-   const py=H*((mobile?(i===5?.692:.795):ay)*(1-mixed)+(.59+.03*cos(at*tau))*mixed)+sin(time*1.7)*H*.006;
+   const startX=i===4?deck.offsetLeft+deck.offsetWidth*.30:W*(mobile?.5:ax);
+   const startY=i===4?deck.offsetTop+deck.offsetHeight*beamY(.30):H*(mobile?(i===5?.692:.795):ay)+sin(time*1.7)*H*.006;
+   const px=startX*(1-mixed)+W*(.5+.052*sin(at*tau))*mixed;
+   const py=startY*(1-mixed)+H*(.59+.03*cos(at*tau))*mixed;
    const size=min(W,H)*(.051+.073*mixed);
    const trail=mobile?.27:.42;
    c.save();
    if(!mobile&&i!==2&&i!==7)c.globalAlpha=1-darkness*.87;
    if(mobile&&i===5)c.globalAlpha=1-darkness;
-   for(let j=-2;j<=2;j++){
+   for(let j=-2;deniedAt===null&&j<=2;j++){
      const pts=[];
      for(let k=0;k<=30;k++){
        const t=k/30;
@@ -368,7 +444,8 @@ function createVoyage(canvas,hud,links,tasks){
    }
    c.restore();
    const carry=smooth((d-.105)/.105);
-   packet(px,py,size,(-.52+.17*sin(time+at*4))*(1-carry)+.29*sin(at*tau+.8),carry,.21*cos(at*tau));
+   if(deniedAt!==null)rebound(max(0,time-deniedAt),px,size);
+   else packet(px,py,size,(-.52+.17*sin(time+at*4))*(1-carry)+.29*sin(at*tau+.8),carry,.21*cos(at*tau));
    const a=min(6,Math.floor(at)),opacity=smooth((d-.19)/.16);
    hud.style.opacity=opacity;
    if(opacity){
@@ -376,5 +453,5 @@ function createVoyage(canvas,hud,links,tasks){
      if(hud.textContent!==label)hud.textContent=label;
    }
  }
- return {resize,draw};
+ return {resize,draw,trace};
 }
