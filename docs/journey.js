@@ -63,6 +63,95 @@ function show(category,title,rows,url){
   details.showModal();
   details.scrollTop=0;
 }
+// Each chapter illustrates one possible Ethernet link, not a speed test.
+const links=[
+ [1,'1000BASE-T','Cat6 · RJ45','Four twisted copper pairs carry electrical signals in both directions. This is the familiar Ethernet lead between a desk and a switch.','#ffab62',4],
+ [10,'10GBASE-T','Cat6A · RJ45','The plug still fits the same socket. Cat6A controls interference between cables, supporting 10 Gb/s over a full 100 m channel with compatible ports.','#ffce83',4],
+ [25,'25GBASE-SR','OM4 multimode fibre · Duplex LC','The signal becomes light. A pair of fibres connects two optical transceivers, with one strand for each direction.','#51eddb',1],
+ [40,'40GBASE-SR4','OM4 multimode fibre · MPO','Four parallel 10 Gb/s lanes carry traffic in each direction. Eight fibres are active in this link.','#64eaff',4],
+ [100,'100GBASE-SR4','OM4 multimode fibre · MPO','Each of the four optical lanes now carries 25 Gb/s. The upgrade comes from the optics while the parallel fibre layout stays familiar.','#7dbaff',4],
+ [200,'200GBASE-DR4','OS2 single-mode fibre · MPO','Four 50 Gb/s lanes run in each direction. This example switches to single-mode fibre for longer data centre links.','#b299ff',4],
+ [400,'400GBASE-DR4','OS2 single-mode fibre · MPO','Four lanes at 100 Gb/s each make a 400 Gb/s link. A compatible switch can also split this connection into four independent 100G links.','#e49cff',4],
+ [800,'800GBASE-DR8','OS2 single-mode fibre · MPO-16','Eight 100 Gb/s lanes in each direction use sixteen active fibres. This link has 800 times the capacity of the copper connection at Gateway.','#7fffe4',8]
+];
+const linkKey='nk.cable.v1';
+let seenLinks=0;
+try{seenLinks=Number(localStorage.getItem(linkKey))&255}catch{}
+function strands(i,length,spacing){
+ const [,,,,tone,lanes]=links[i],copper=i<2;
+ const count=copper?8:lanes*2;
+ let markup='';
+ for(let n=0;n<count;n++){
+   const pair=Math.floor(n/2);
+   const colour=copper?['#ff9148','#87d88d','#68b4ff','#dc956f'][pair]:tone;
+   const y=(copper?pair-1.5:n-(count-1)/2)*spacing;
+   let d='M0 '+y;
+   if(copper){
+     const step=length/(length>500?32:12),height=(n%2?-1:1)*spacing*.54;
+     for(let j=0;j<length/step-.1;j++)d+=' q'+step/2+' '+(j%2?-height:height)+' '+step+' 0';
+   }else d+='h'+length;
+   const thickness=length>500?.95:Math.min(4,spacing*.54);
+   markup+='<path d="'+d+'" stroke="'+(copper&&n%2?'#ffe5cf':colour)+'" stroke-width="'+thickness+'" opacity=".65"/>';
+   if(!copper||n%2===0)markup+='<path class="signal" d="'+d+'" stroke="'+(copper?colour:'#edffff')+'" stroke-width="'+thickness+'" stroke-dasharray="12 188" stroke-dashoffset="'+(-n*23)+'" style="--end:'+(-n*23-200)+';animation-direction:'+(n%2?'reverse':'normal')+'"/>';
+ }
+ return markup;
+}
+function updateLink(i){
+ const [speed,standard,media,,tone,lanes]=links[i],btn=$('#link-rate');
+ document.documentElement.style.setProperty('--wire',tone);
+ document.documentElement.style.setProperty('--pace',(4.8-i*.49)+'s');
+ btn.querySelector('span').textContent=speed+'G · '+(i<2?media.split(' ')[0]:i<5?'OM4':'OS2');
+ btn.title='Inspect '+standard+' · '+media;
+ btn.ariaLabel='Chapter '+(i+1)+' of 8. Inspect the '+speed+' gigabit link';
+ $('#cable').innerHTML='<g transform="translate(0 10)" fill="none">'+strands(i,800,i<2?2.6:Math.min(4,11/(2*lanes-1)))+'</g>';
+}
+function connector(i){
+ const copper=i<2,duplex=i===2,slots=copper?8:duplex?2:i===7?16:12;
+ const spacing=copper?13:duplex?30:Math.min(7,58/(slots-1));
+ let pins='';
+ for(let j=0;j<slots;j++){
+   const y=60+(j-(slots-1)/2)*spacing;
+   const live=slots!==12||j<4||j>=8;
+   pins+=copper?`<rect x="349" y="${y-2.8}" width="54" height="5.6" rx="1" fill="#f8bc62"/>`:
+    `<circle cx="391" cy="${y}" r="${duplex?8:spacing*.39}" fill="${live?'var(--wire)':'#051219'}" stroke="#77a1ac" stroke-width=".7"/>`;
+ }
+ return `<svg id="cable-view" viewBox="0 0 450 120" aria-hidden="true">
+ <path d="M0 60H112" stroke="#030709" stroke-width="82"/>
+ <path d="M0 60H112" stroke="url(#alloy)" stroke-width="76"/>
+ <path d="M0 60H112" stroke="var(--wire)" opacity=".28" stroke-width="76"/>
+ <g transform="translate(100 60)" fill="none">${strands(i,186,spacing)}</g>
+ <rect x="87" y="20" width="16" height="80" rx="4" fill="url(#drum)"/>
+ <path d="M276 25H310L330 14H408V106H330L310 95H276Z" fill="url(#alloy)" stroke="#7f9ea8"/>
+ <path d="M280 32V88M289 32V88M298 32V88M307 32V88" stroke="#05131c" stroke-width="4"/>
+ <rect x="334" y="18" width="71" height="84" rx="4" fill="#08141c" stroke="#658995"/>
+ ${pins}
+ </svg>`;
+}
+function inspectLink(){
+ const i=active,[speed,standard,media,description]=links[i];
+ seenLinks|=1<<i;
+ try{localStorage.setItem(linkKey,String(seenLinks))}catch{}
+ const count=seenLinks.toString(2).replaceAll('0','').length;
+ const duration=speed===1?'8 s':(8000/speed)+' ms';
+ show('Hidden journey / '+count+' of 8',speed+' Gb/s · '+(i<2?'Copper':'Fibre'),[
+   [standard+' · '+media,description],
+   ['1 GB in '+duration,'Ideal transfer time at this link rate, excluding protocol overhead and other bottlenecks.']
+ ]);
+ const info=$('#info');
+ info.insertAdjacentHTML('afterbegin',connector(i));
+ const list=document.createElement('div');list.id='link-list';info.append(list);
+ links.forEach(([rate,,,,colour],j)=>{
+   const b=button('#link-list',rate+'G',()=>{details.close();go(j)});
+   b.style.setProperty('--tone',colour);
+   b.classList.toggle('seen',Boolean(seenLinks&(1<<j)));
+   b.ariaLabel=rate+' gigabits · '+tasks[j][0]+(b.classList.contains('seen')?' · discovered':'');
+   if(i===j)b.setAttribute('aria-current','step');
+ });
+ const note=document.createElement('p');
+ note.textContent=count===8?'All eight links discovered. Your 1 GB transfer went from 8 seconds to 10 milliseconds.':'Open the speed indicator in each chapter to discover all eight links.';
+ info.append(note);
+}
+$('#link-rate').onclick=inspectLink;
 const introduction=[
  ['Tony Stark had JARVIS. I’ve got Ping.','I named my workshop assistant after the first command I run when something stops responding.'],
  ['His first assignment','Scan my fingerprint and let me into the workshop. So far, he’s confirmed I’m reachable.']
@@ -70,18 +159,53 @@ const introduction=[
 // Hiding places use the artwork's 800 × 450 coordinate system.
 const tasks=[
  ['Gateway','Port of entry','There was a perfectly good empty port. I moved in.','Look inside the empty port beside the cable.',[546,216,86]],
- ['Identity','Double take','I tried copying your fingerprint. Turns out I need fingers.','Look beside the fingerprint.'],
+ ['Identity','Double take','I tried copying your fingerprint. Turns out I need fingers.','Check the left edge of the glowing reader.',[457,264,83]],
  ['Career','Hitching a ride','I asked for the fastest route. Nobody mentioned the hops.','Watch the packet near the last stop.',[609,204,77]],
- ['Network','Power nap','Full bars, warm router, perfect nap. Who changed the channel?','Look for a sleepy face by the wireless signal.',[550,266,85]],
+ ['Network','Power nap','Full bars, warm router, perfect nap. Who changed the channel?','Look for a sleepy face by the wireless signal.',[513,275,85]],
  ['Firewall','Playing hide-and-seek','I picked a spot behind the firewall. I thought that meant you couldn’t see me.','Look over the far edge, past the last gate.'],
  ['Projects','Juggling bits','I started with one bit. Then it multiplied.','Watch the lights over the chip.',[642,254,100]],
  ['Credentials','Graduation day','Naresh did all the studying. I just wanted to throw the hat.','Look for a tiny graduation cap beside the certificate.',[690,294,90]],
  ['Destination','One last wave','That’s my version of a three-way handshake. Your turn!','Check the plug on the left.',[157,242,96]]
 ];
+// Additional spots pair their artwork coordinates with a matching hint.
+const spots=[
+ [[[446,203,76],'Try two ports to the left of the cable.'],[[490,211,76],'Look under the green link light.']],
+ [[[568,325,80],'Look below the centre of the fingerprint.'],[[680,362,85],'Check the vents on the right beneath the scanner.']],
+ [[[273,336,75],'Look below the first two stops.'],[[431,307,75],'Check the copper traces below the middle stops.']],
+ [[[455,323,88],'Try the front edge below the switch.'],[[699,278,88],'Look to the right of the wireless signal.']],
+ [[[451,265],'Look between the first two gates.'],[[573,256],'Check the gap just before the final gate.']],
+ [[[489,236,91],'Try the left edge of the processor.'],[[710,282,90],'Check the circuitry to the right of the chip.']],
+ [[[506,288,86],'Look left of the glowing certificate.'],[[621,353,83],'Check the front grille below the certificate.']],
+ [[[643,242,96],'Try the plug on the right.'],[[400,294,83],'Look at the packet halfway across.']]
+];
+const mounts={4:[736,244]};
+tasks.forEach((task,i)=>spots[i].unshift([task[4]||mounts[i],task[3]]));
+// About Me chooses between two scanner mounts and three hiding places.
+spots[1].push([[1269,475,1],'Watch the claw to the right of the fingerprint.'],
+              [[733,475,-.88],'Look for a laser on the left of the fingerprint.']);
+function nextSpot(i,previous){
+ const candidates=spots[i].map((_,n)=>n).filter(n=>n!==previous);
+ if(i!==1)return candidates[Math.floor(Math.random()*candidates.length)];
+ const arm=Math.random()<.5;
+ const pool=candidates.filter(n=>(n>=3)===arm);
+ return pool[Math.floor(Math.random()*pool.length)];
+}
 const huntKey='nk.findPing.v1';
 let saved;
 try{saved=JSON.parse(localStorage.getItem(huntKey))}catch{}
-const found=new Set(tasks.map((_,i)=>i).filter(i=>Array.isArray(saved)&&saved.includes(i)));
+// Earlier versions stored just the list of finds.
+const previous=Array.isArray(saved)?saved:saved?.found;
+const found=new Set(tasks.map((_,i)=>i).filter(i=>Array.isArray(previous)&&previous.includes(i)));
+const positions=spots.map((options,i)=>{
+ const n=saved?.positions?.[i];
+ return Number.isInteger(n)&&options[n]?n:i===1?nextSpot(i):0;
+});
+saveRound();
+const currentSpot=i=>spots[i][positions[i]];
+function saveRound(){
+ try{localStorage.setItem(huntKey,JSON.stringify({found:[...found],positions}))}catch{}
+}
+const alignTargets=[];
 const complete=()=>found.size===tasks.length;
 function refreshHunt(){
  $('#hunt').textContent=(found.size?'Ping ':'Find Ping ')+(complete()?'✓':found.size+'/'+tasks.length);
@@ -91,7 +215,11 @@ function completionActions(){
  button('#info','Open terminal ↗',()=>{details.close();$('#term').click()}).className='link';
  const replay=button('#info','Play again',()=>{
    found.clear();
-   try{localStorage.removeItem(huntKey)}catch{}
+   spots.forEach((options,i)=>{
+     positions[i]=nextSpot(i,positions[i]);
+     alignTargets[i]();
+   });
+   saveRound();
    refreshHunt();
    details.close();
    go(0);
@@ -109,7 +237,7 @@ function progress(){
  const done=complete();
  show('Workshop / '+found.size+' of '+tasks.length,done?'Bounty claimed':'Find Ping',[
   done?['Badge unlocked · Packet detective','Eight replies, zero packet loss. Ping left you a message in the portfolio terminal. Enter “ping ping” to read it.']:
-  ['Where’s Ping?','Ping has a favourite hiding spot in each chapter. Tap him when you spot him. Find all eight to unlock a secret terminal message.']
+  ['Where’s Ping?','Ping moves to a new hiding spot in every chapter when you play again. Tap him when you spot him. Find all eight to unlock a secret terminal message.']
  ]);
  if(done)award();
  const grid=document.createElement('div');
@@ -120,7 +248,7 @@ function progress(){
  });
  if(done)completionActions();
  else if(!found.has(active)){
-   const hint=button('#info','Hint for '+tasks[active][0],()=>{hint.textContent=tasks[active][3];hint.disabled=true});
+   const hint=button('#info','Hint for '+tasks[active][0],()=>{hint.textContent=currentSpot(active)[1];hint.disabled=true});
    hint.className='link';
  }
 }
@@ -128,12 +256,12 @@ $('#hunt').onclick=progress;
 function collect(i){
  const repeat=found.has(i);
  found.add(i);
- try{localStorage.setItem(huntKey,JSON.stringify([...found]))}catch{}
+ saveRound();
  refreshHunt();
  const [name,task,line]=tasks[i];
- const rows=i===1?[...introduction]:[[task,'“'+line+'”']];
+ const rows=i===1&&positions[1]>=3?[['Scanner mode','“No fingerprints on file. Just a few perfectly good claw marks.”']]:[[task,'“'+line+'”']];
  if(complete())rows.push(['Bounty claimed · Packet detective','You found all eight. Type “ping ping” in the portfolio terminal for a message from Ping.']);
- show(name+' / '+found.size+' of 8',i===1?'Meet Ping':repeat?'Ping’s still here':'You found Ping',rows);
+ show(name+' / '+found.size+' of 8',repeat?'Ping’s still here':'You found Ping',rows);
  if(complete()){
    award();
    completionActions();
@@ -183,21 +311,28 @@ function hideBehindFirewall(hit){
    eyes.setAttribute('transform',`translate(${5*look} ${-2*rise}) scale(1 ${1-.92*blink})`);
  };
 }
-tasks.forEach(([name,,,,mount],i)=>{
+tasks.forEach(([name],i)=>{
  const hit=button('#'+chapters[i].id+' .art','',()=>collect(i));
  hit.className='ping-target';
  hit.ariaLabel='Find Ping in '+name;
  hit.setAttribute('aria-haspopup','dialog');
- if(i===4){rigs[i]=hideBehindFirewall(hit);return}
- if(i===1){
-   $('#meet-ping').onclick=()=>collect(i);
+ if(i===4){
+   rigs[i]=hideBehindFirewall(hit);
+   alignTargets[i]=()=>{
+     const [[x,y]]=currentSpot(i);
+     hit.style.left=x/8+'%';
+     hit.style.top=y/4.5+'%';
+   };
+   alignTargets[i]();
    return;
  }
- rigs[i]=playfulPing(hit,i,mount);
+ if(i===1)$('#meet-ping').onclick=()=>show('02 / Workshop','Meet Ping',introduction);
+ rigs[i]=playfulPing(hit,i);
 });
 let wakeTime=-Infinity;
-function playfulPing(hit,i,[x,y,width]){
+function playfulPing(hit,i){
  const img=hit.parentElement.querySelector('img');
+ const hasArm=i===3||i===6;
  const extras={
   3:'<g class="snore" fill="currentColor" font-family="monospace" font-size="14"><text x="67" y="38">z</text><text x="76" y="27">Z</text></g>',
   5:'<g fill="currentColor" class="bits glint"><circle r="4"/><circle r="3" fill="white"/><circle r="3.5"/></g>',
@@ -206,26 +341,42 @@ function playfulPing(hit,i,[x,y,width]){
  };
  hit.innerHTML=`<svg viewBox="0 0 104 90" aria-hidden="true">
  <ellipse class="reflection" cx="52" cy="78" rx="20" ry="3" opacity=".25" fill="currentColor"/>
+ ${hasArm?`<g class="little-arm"><ellipse cx="93" cy="77" rx="16" ry="3" fill="#000a"/><path d="M80 76L86 65H100L106 76Z" fill="url(#drum)"/><use href="#strut" class="lower"/><use href="#strut" class="upper"/><use href="#bearing" transform="translate(93 67) scale(.19)"/><use class="joint" href="#bearing"/></g>`:''}
  <g clip-path="url(#rim)"><g class="link-b">
- <use href="#strut" transform="translate(62 101) rotate(-102) scale(.26 .32)" opacity=".65"/>
+ ${hasArm?'':'<use href="#strut" transform="translate(62 101) rotate(-102) scale(.26 .32)" opacity=".65"/>'}
  ${pingFace}</g></g>${extras[i]||''}</svg>`;
  const svg=hit.firstChild;
  function align(){
+   const [[x,y,width]]=currentSpot(i);
+   if(i===1){
+     const arm=positions[i]>=3;
+     $('#arm').style.visibility=arm?'inherit':'hidden';
+     svg.style.display=arm?'none':'';
+     if(arm){
+       $('#scanner-arm').setAttribute('transform',`translate(${x} ${y}) scale(${width} ${Math.abs(width)}) translate(-1269 -475)`);
+       Object.assign(hit.style,{left:(x-60*width)/13.66+'%',top:(y-157*Math.abs(width))/7.68+'%',
+         width:17*Math.abs(width)+'%',height:44*Math.abs(width)+'%'});
+       return;
+     }
+   }
    const style=getComputedStyle(img),w=img.clientWidth,h=img.clientHeight;
    const ratio=img.naturalWidth/img.naturalHeight||16/9,cover=style.objectFit==='cover';
    const iw=cover?Math.max(w,h*ratio):w,ih=cover?Math.max(h,w/ratio):h;
    const [px,py]=style.objectPosition.split(' ').map(parseFloat);
    const size=Math.max(40,Math.min(iw/800,ih/450)*width);
-   const anchorX=i===2 && w<420?598:x;
-   const left=(w-iw)*px/100+anchorX*iw/800,top=(h-ih)*py/100+y*ih/450;
-   Object.assign(hit.style,{left:left+'px',top:(top-size*(i===3?.13:.25))+'px',width:Math.max(44,size*.82)+'px',height:Math.max(44,size*.64)+'px'});
-   Object.assign(svg.style,{width:size+'px',left:'50%',top:'50%',transform:i===3?'translate(-50%,-70.54%)':'translate(-50%,-56.67%)'});
+   const anchorX=i===2 && !positions[i] && w<420?598:x;
+   const left=Math.max(23,Math.min(w-23,(w-iw)*px/100+anchorX*iw/800));
+   const top=(h-ih)*py/100+y*ih/450;
+   Object.assign(hit.style,{left:left+'px',top:(top-size*(hasArm?.32:.25))+'px',width:Math.max(44,size*.82)+'px',height:Math.max(44,size*.64)+'px'});
+   Object.assign(svg.style,{width:size+'px',left:'50%',top:'50%',transform:hasArm?'translate(-50%,-48.58%)':'translate(-50%,-56.67%)'});
  }
+ alignTargets[i]=align;
  new ResizeObserver(align).observe(img);
  img.addEventListener('load',align);
  align();
  const get=s=>svg.querySelector('.'+s),head=get('visor'),eyes=get('eyes'),neck=get('link-b');
  const prop=svg.lastElementChild;
+ const lower=get('lower'),upperLink=get('upper'),joint=get('joint');
  const place=(el,a,b,r=0)=>el.setAttribute('transform',`translate(${a} ${b}) rotate(${r})`);
  const {sin,cos,PI}=Math;
  const pulse=(d,w)=>Math.exp(-((d/w)**2));
@@ -238,6 +389,12 @@ function playfulPing(hit,i,[x,y,width]){
      dx=side*5;dy=7+16*pulse(t%8-5.7,.85);turn=side*9;look=side*5;
      break;
     }
+    case 1:{ // Peek up and wink as the laser passes.
+     const wink=pulse(t%7-1.75,.16);
+     dy=10+8*cos(t*2*PI/7);turn=-9+6*sin(t*2);look=3;up=-2;
+     eyes.lastElementChild.setAttribute('transform',`scale(1 ${1-.92*wink})`);
+     break;
+    }
     case 2:{ // Three little hops, then coast on the packet.
      const beat=t%5;
      dy=beat<2.4?-19*Math.abs(sin(beat*PI/.8)):1.5*sin(t*3);
@@ -247,7 +404,7 @@ function playfulPing(hit,i,[x,y,width]){
     case 3:{ // Selecting a network node wakes Ping.
      const age=reduced.matches?Infinity:(performance.now()-wakeTime)/1000;
      const awake=Math.max(pulse(t%10-6,.75),Math.exp(-age*1.6));
-     dy=9+2*sin(t*2)-19*awake;turn=14-25*awake;open=.22+.78*awake;
+     dy=9+2*sin(t*2)-12*awake;turn=14-25*awake;open=.22+.78*awake;
      prop.setAttribute('opacity',(1-awake)*(.55+.45*sin(t*2)));
      place(prop,1,-5*sin(t*2));
      break;
@@ -264,7 +421,7 @@ function playfulPing(hit,i,[x,y,width]){
      const toss=Math.min(1,Math.max(0,(t%6-1.1)/1.35));
      const flight=4*toss*(1-toss);
      dy=9+4*pulse(t%6-2.5,.16);turn=flight*9;up=-4*flight;
-     place(prop,49+6*sin(toss*2*PI),36+dy-32*flight,360*toss-5);
+     place(prop,49+6*sin(toss*2*PI),22+dy-26*flight,360*toss-5);
      break;
     }
     case 7:{
@@ -273,6 +430,18 @@ function playfulPing(hit,i,[x,y,width]){
      place(prop,77,71,47-37*wave+wave*26*sin(12*t));
      break;
     }
+   }
+   if(hasArm){
+     // Two 24-unit links from the pedestal to the hinge on the visor.
+     dy-=14;
+     const a=turn*PI/180;
+     const wx=49+dx+24*cos(a)-sin(a),wy=50+dy+24*sin(a)+cos(a);
+     const angle=Math.atan2(wy-67,wx-93)+Math.acos(Math.min(1,Math.hypot(wx-93,wy-67)/48));
+     const ex=93+24*cos(angle),ey=67+24*sin(angle);
+     const link=(part,x,y,r)=>part.setAttribute('transform',`translate(${x} ${y}) rotate(${r*180/PI}) scale(.13043 .17)`);
+     link(lower,93,67,angle);
+     link(upperLink,ex,ey,Math.atan2(wy-ey,wx-ex));
+     joint.setAttribute('transform',`translate(${ex} ${ey}) scale(.17)`);
    }
    place(neck,dx,dy);
    place(head,49,50,turn);
@@ -528,7 +697,7 @@ function flight(t,chapter){
  ctx.fillStyle='rgba(0,5,10,'+(.95*fade)+')';
  ctx.fillRect(0,0,w,h);
  const bend=Math.sin(t*pi*2)*w*.28;
- const color=chapter===4||chapter===5?'159,131,255':'0,237,255';
+ const color=links[chapter][4].slice(1).match(/../g).map(v=>parseInt(v,16)).join(',');
  const project=(theta,r,z)=>{
    const k=h/(z+.1);
    return [w*.5+bend*(1-1/(1+z))+Math.cos(theta)*r*k,h*.53+Math.sin(theta)*r*k+.12*h*Math.cos(z+t*4)];
@@ -569,11 +738,9 @@ function flight(t,chapter){
 }
 // Solve the two fixed-length links for the scanner's position in the artwork.
 const upper=$('#upper'), fore=$('#fore'), wrist=$('#wrist'), beam=$('#beam');
-wrist.innerHTML=pingFace;
-const mirror=wrist.querySelector('.visor'),pupils=wrist.querySelector('.eyes');
 function poseArm(t){
- const phase=t*2*Math.PI/9;
- const sweep=Math.tanh(1.65*Math.cos(phase));
+ const phase=t*2*Math.PI/7;
+ const sweep=Math.cos(phase);
  const x=1163+14*sweep*sweep, y=291-105*sweep;
  const dx=x-1269,dy=y-413;
  const distance=Math.hypot(dx,dy);
@@ -584,18 +751,16 @@ function poseArm(t){
  pose(fore,ex,ey,Math.atan2(y-ey,x-ex));
  const tilt=.14*Math.cos(phase)*Math.exp(-12*Math.sin(phase)**2);
  pose(wrist,x,y,tilt);
- const wink=Math.exp(-(((t%9-4.5)/.18)**2));
- mirror.setAttribute('transform',`translate(-27 0) rotate(${12*Math.sin(phase*2)}) scale(1.48)`);
- pupils.setAttribute('transform',`translate(${-3+4*wink} ${2*sweep})`);
- pupils.lastElementChild.setAttribute('transform',`scale(1 ${1-.92*wink})`);
  pose(beam,x,y,tilt);
- beam.setAttribute('opacity',Math.abs(Math.sin(phase))**2);
+ beam.setAttribute('opacity',Math.min(1,Math.abs(Math.sin(phase))*3));
 }
+const playIdentity=rigs[1];
+rigs[1]=time=>positions[1]>=3?poseArm(time):playIdentity(time);
 let armFrame,armStart;
 function syncArm(){
  cancelAnimationFrame(armFrame);
  if(document.hidden)return;
- const pose=active===1?poseArm:rigs[active];
+ const pose=rigs[active];
  if(!pose)return;
  if(reduced.matches){pose(1.75);return}
  armStart=performance.now();
@@ -614,7 +779,7 @@ function render(){
  const at=Math.max(0,Math.min(7,scrollY/height));
  const index=Math.round(at);
  if(index!==active){
-   active=index;
+   active=index; updateLink(index);
    syncArm();
    chapters.forEach((el,i)=>{
      el.inert=i!==index;
@@ -643,3 +808,155 @@ addEventListener('scroll',()=>{
 addEventListener('resize',resize);
 reduced.addEventListener('change',resize);
 resize();
+
+// An orbiting perspective camera projects the eight chapter devices onto the board.
+function installMap(){
+ const map=$('#map'),board=$('#board'),surface=$('#board canvas'),g=surface.getContext('2d');
+ const cyan='#49f7ec',red='#ff716c',names=['Gateway','Identity','Career','Network','Firewall','Projects','Training','Contact'];
+ const labels=names.map((name,i)=>button('#board nav',name,()=>{map.close();go(i)}));
+ const pause=$('#map-pause'),rule=$('#map-rule'),status=$('#map-status');
+ let yaw=.13,pitch=.77,drag,frame,last=0,clock=0,paused=reduced.matches,deny=false;
+ let w,h,scale,points,portrait;
+ function project3([x,y,z]){
+   const depth=z*Math.cos(yaw)+x*Math.sin(yaw);
+   const focal=portrait?42:20;
+   const zoom=focal/(focal-depth*Math.cos(pitch)-y*Math.sin(pitch));
+   return [w/2+(x*Math.cos(yaw)-z*Math.sin(yaw))*scale*zoom,
+     h*.46+(depth*Math.sin(pitch)-y*Math.cos(pitch))*scale*zoom];
+ }
+ function path(points,fill,stroke,width=1){
+   g.beginPath();
+   points.forEach((p,i)=>{const [x,y]=project3(p);if(i)g.lineTo(x,y);else g.moveTo(x,y)});
+   if(fill){g.closePath();g.fillStyle=fill;g.fill()}
+   if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke()}
+ }
+ function box(x,y,z,a,b,d,top,front,edge){
+   const face=[[x-a,y,z-d],[x+a,y,z-d],[x+a,y,z+d],[x-a,y,z+d]];
+   const lid=face.map(([x,y,z])=>[x,y+b,z]);
+   for(const i of [1,3,2]){
+     const j=(i+1)%4;
+     path([face[i],face[j],lid[j],lid[i]],i===2?front:'#07151f',edge,.7);
+   }
+   path(lid,top,edge,.9);
+ }
+ function dot(p,r,color){
+   const [x,y]=project3(p);
+   g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
+ }
+ function device(i,selected){
+   const [x,,z]=points[i],c=i===4&&deny?red:i===5?'#c7a2ff':cyan;
+   const rim=selected?c:'#528597';
+   g.shadowColor=c;g.shadowBlur=selected?18:4;
+   box(x,0,z,.85,.08,.62,'#0e2f3a','#05181e',rim);
+   g.shadowBlur=0;
+   const stacks=[1,1,3,2,1,1,2,1][i];
+   for(let j=0;j<stacks;j++){
+     const y=.09+.215*j;
+     box(x,y,z,.72,.205,.49,'#234253','#091621','#416271');
+     for(let k=-3;k<=3;k++){
+       const a=x+k*.18;
+       path([[a-.055,y+.045,z+.495],[a+.055,y+.045,z+.495],[a+.055,y+.16,z+.495],[a-.055,y+.16,z+.495]],'#010609','#496574',.5);
+       dot([a+.035,y+.14,z+.5],Math.max(.75,scale*.013),Math.sin(clock*9+k+i)>-.6?c:'#285261');
+     }
+   }
+   const y=.11+.215*stacks;
+   if([1,4,6,7].includes(i)){
+     const glyph={1:'ID',4:deny?'×':'✓',6:'CCNP',7:'@'}[i];
+     box(x,y,z,.46,.64,.046,c+'4a','#061b25',c);
+     const [px,py]=project3([x,y+.32,z+.05]);
+     g.fillStyle=c;g.font='bold '+Math.max(10,scale*(i===6?.2:.35))+'px Consolas, monospace';
+     g.textAlign='center';g.textBaseline='middle';g.fillText(glyph,px,py);
+   }else if(i===5){
+     box(x,y,z,.36,.11,.31,'#261c43','#100b21',c);
+     for(let k=0;k<18;k++){
+       const a=k*2.4+clock,t=(k/18+clock*.45)%1;
+       dot([x+.36*Math.sin(a)*t,y+.12+t*.83,z+.3*Math.cos(a)*t],1.4,c);
+     }
+   }else if(i===3){
+     for(const side of [-1,1])path([[x+.58*side,y,z-.3],[x+.67*side,y+.58,z-.3]],null,c,2);
+     for(let k=1;k<4;k++)path(Array.from({length:16},(_,n)=>{
+       const a=(n/15-.5)*1.7;return [x+.16*k*Math.sin(a),y+.16*k*Math.cos(a),z];
+     }),null,c,1.7);
+   }else{
+     for(let k=-2;k<=2;k++)path([[x-.35,y,z+k*.11],[x+.35,y,z+k*.11]],null,'#091e29',2);
+   }
+ }
+ function draw(){
+   const route=clock/1.35%(deny?6:9),step=Math.min(deny?4:7,Math.floor(route));
+   g.clearRect(0,0,w,h);
+   for(let k=-15;k<=15;k++){
+     path([[k,-.08,-12],[k,-.08,12]],null,'#24536355');
+     path([[-12,-.08,k],[12,-.08,k]],null,'#24536355');
+   }
+   for(let i=0;i<7;i++){
+     const offline=deny&&i>=4,colour=offline?'#284452':deny&&i===3?red:cyan;
+     const a=points[i],b=points[i+1];
+     path([a,b],null,colour+'33',7);
+     path([a,b],null,colour,1.5);
+     if(!offline){
+       const t=i===step?Math.min(1,route-i):(clock*.48+i*.33)%1;
+       g.shadowColor=colour;g.shadowBlur=12;
+       dot(a.map((v,j)=>v+(b[j]-v)*t),i===step?5:2,'#edffff');g.shadowBlur=0;
+     }
+   }
+   const order=points.map((p,i)=>i).sort((a,b)=>project3(points[a])[1]-project3(points[b])[1]);
+   for(const i of order){
+     device(i,i===step);
+     const [x,y]=project3(points[i]);
+     const label=labels[i];
+     label.style.left=x+'px';label.style.top=(y+scale*(portrait?.63:.78)+8)+'px';
+     if(i===step)label.setAttribute('aria-current','step');else label.removeAttribute('aria-current');
+     label.classList.toggle('denied',deny&&i===4);
+   }
+   const message=deny&&step===4?'05 / Packet denied':route>=8?'08 / Delivered':number(step)+' / '+names[step]+' · '+links[step][0]+'G';
+   if(status.textContent!==message)status.textContent=message;
+ }
+ function fit(){
+   if(!map.open)return;
+   w=board.clientWidth;h=board.clientHeight;portrait=w<h;
+   if(portrait){yaw=Math.min(.1,Math.max(-.1,yaw));pitch=Math.max(.83,pitch)}
+   const dpr=Math.min(devicePixelRatio,2);
+   surface.width=w*dpr;surface.height=h*dpr;g.setTransform(dpr,0,0,dpr,0,0);
+   points=names.map((_,i)=>{
+     const row=Math.floor(i/(portrait?2:4)),col=portrait?i%2:i%4;
+     return [(row%2?-1:1)*(portrait?(col-.5)*3.4:(col-1.5)*2.95),0,portrait?(row-1.5)*3.2:(row-.5)*3.9];
+   });
+   scale=Math.min(w/(portrait?6.9:13),h/(portrait?10.8:6.8));
+   board.style.setProperty('--device',scale*1.35+'px');
+   draw();
+ }
+ function animate(now){
+   if(!map.open||paused)return;
+   if(now-last>=32){clock+=Math.min(.1,(now-last)/1000);last=now;draw()}
+   frame=requestAnimationFrame(animate);
+ }
+ function playback(){
+   cancelAnimationFrame(frame);last=performance.now();
+   pause.textContent=paused?'Play':'Pause';
+   if(!paused)frame=requestAnimationFrame(animate);
+ }
+ $('#open-map').onclick=()=>{
+   map.showModal();fit();playback();
+ };
+ map.querySelector('.close').onclick=()=>map.close();
+ map.onclose=()=>cancelAnimationFrame(frame);
+ pause.onclick=()=>{paused=!paused;playback()};
+ rule.onclick=()=>{
+   deny=!deny;rule.textContent=deny?'Allow traffic':'Deny traffic';
+   clock=deny?5.45:0;draw();
+ };
+ board.onpointerdown=e=>{
+   if(e.target!==board)return;
+   board.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch];
+ };
+ board.onpointermove=e=>{
+   if(!drag)return;
+   const limit=portrait?.1:.31;
+   yaw=Math.max(-limit,Math.min(limit,drag[2]+(e.clientX-drag[0])/w));
+   pitch=Math.max(portrait?.83:.55,Math.min(.92,drag[3]+(e.clientY-drag[1])/h));
+   draw();
+ };
+ board.onlostpointercapture=()=>{drag=null};
+ new ResizeObserver(fit).observe(board);
+}
+installMap();

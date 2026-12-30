@@ -7,8 +7,8 @@
 <meta name="description" content="Follow Naresh Kumar’s path through enterprise networking, cybersecurity and independent software projects.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="assets/nk.svg">
-<link rel="stylesheet" href="site.css?v=play-2">
-<script defer src="journey.js?v=play-2"></script>
+<link rel="stylesheet" href="site.css?v=fibre-1">
+<script defer src="journey.js?v=fibre-1"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -35,6 +35,7 @@
  <p>I started on the IT service desk, where I learned to manage incidents across teams and later coached other engineers.</p>
  <p>Today, I configure enterprise LANs and WANs, manage firewall policies and troubleshoot VPN access.</p>
  <a class="cta" href="#identity">About me ↓</a>
+ <button class="link" id="open-map">Explore in 3D</button>
  </div>
 </section>
 <section id="identity" aria-label="Identity">
@@ -75,6 +76,7 @@
     <path d="M111 -5l4 7m3-7 4 7m3-7 4 7" stroke="#86a3aa" stroke-width="3"/>
    </g>
   </defs>
+  <g id="scanner-arm">
   <ellipse cx="1266" cy="479" rx="91" ry="17" fill="#000" opacity=".7"/>
   <path d="M1206 459Q1269 435 1332 459V475Q1269 497 1206 475Z" fill="url(#drum)" stroke="#08151b"/>
   <ellipse cx="1269" cy="459" rx="63" ry="12" fill="url(#hub)" stroke="#acc4ca"/>
@@ -87,7 +89,14 @@
    <path d="M-49 0L-188 -23V23Z" fill="url(#light)"/>
    <path d="M-49 0H-276" stroke="#afffff" stroke-width="2"/>
   </g>
-  <g id="wrist" color="#77ffff"></g>
+  <g id="wrist">
+   <rect x="-44" y="-15" width="45" height="30" rx="6" fill="url(#alloy)"/>
+   <rect x="-51" y="-11" width="9" height="22" rx="2" fill="#081b25" stroke="#85b3c3"/>
+   <path d="M-52 -8V8" stroke="#8fffff" stroke-width="4"/>
+   <path d="M-13 -13L-38 -25H-55L-63 -19M-13 13L-38 25H-55L-63 19" fill="none" stroke="url(#alloy)" stroke-width="7"/>
+   <use href="#bearing" transform="scale(.65)"/>
+  </g>
+  </g>
  </svg></div>
  <div class="copy"><small>02　/　Identity</small><h2>About me</h2>
  <p>By day, I’m a corporate network engineer. By night, I channel my inner Tony Stark, training Anaya AI and building virtual networks in Neti-Verse.</p>
@@ -141,8 +150,17 @@
 </section>
 </main>
 <canvas aria-hidden="true"></canvas>
+<dialog id="map" aria-labelledby="map-title">
+ <div class="map-header"><div><small>Packet journey / Simulation</small><h2 id="map-title">Network map</h2></div>
+ <button class="close" aria-label="Close network map">×</button></div>
+ <div id="board"><canvas aria-hidden="true"></canvas><nav aria-label="Open a chapter"></nav></div>
+ <div class="map-controls"><span id="map-status"></span>
+ <button id="map-pause">Pause</button><button id="map-rule">Deny traffic</button></div>
+ <div class="map-help">Drag to rotate · Select a device to open its chapter</div>
+</dialog>
 <footer>
- <output>01 / 08</output><nav aria-label="Chapters" id="rail"></nav>
+ <button id="link-rate" aria-haspopup="dialog"><output>01 / 08</output><span></span></button>
+ <nav aria-label="Chapters" id="rail"><svg id="cable" aria-hidden="true" viewBox="0 0 800 20" preserveAspectRatio="none"></svg></nav>
  <button id="hunt" aria-haspopup="dialog">Find Ping</button>
  <button id="next">Scroll ↓</button><button id="term" aria-label="Open terminal" title="Terminal (backtick)">&gt;_</button>
 </footer>
