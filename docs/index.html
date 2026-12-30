@@ -7,8 +7,9 @@
 <meta name="description" content="Follow Naresh Kumar’s path through enterprise networking, cybersecurity and independent software projects.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="assets/nk.svg">
-<link rel="stylesheet" href="site.css?v=fibre-1">
-<script defer src="journey.js?v=fibre-1"></script>
+<link rel="stylesheet" href="site.css?v=mode-1">
+<script defer src="voyage.js?v=ping-2"></script>
+<script defer src="journey.js?v=mode-1"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -22,7 +23,7 @@
 </svg>
 <header>
  <a href="#gateway" aria-label="Naresh Kumar • Home"><img src="assets/nk.svg" alt="NK"></a>
- <nav><a href="#gateway">Journey</a><a href="#career">Experience</a><a href="#projects">Projects</a></nav>
+ <nav><a id="home-link" href="#gateway">Journey</a><button id="exit-ride">Back to 2D</button><a href="#career">Experience</a><a href="#projects">Projects</a></nav>
  <a class="pill" href="https://www.linkedin.com/in/nareshkr3/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
 </header>
 <main>
@@ -35,7 +36,8 @@
  <p>I started on the IT service desk, where I learned to manage incidents across teams and later coached other engineers.</p>
  <p>Today, I configure enterprise LANs and WANs, manage firewall policies and troubleshoot VPN access.</p>
  <a class="cta" href="#identity">About me ↓</a>
- <button class="link" id="open-map">Explore in 3D</button>
+ <button class="link" id="enter-ride">Explore in 3D</button>
+ <button class="link" id="open-map">Network map</button>
  </div>
 </section>
 <section id="identity" aria-label="Identity">
@@ -149,7 +151,9 @@
  <a class="cta" href="https://www.linkedin.com/in/nareshkr3/" target="_blank" rel="noopener noreferrer">Connect on LinkedIn ↗</a></div>
 </section>
 </main>
-<canvas aria-hidden="true"></canvas>
+<canvas id="transition" aria-hidden="true"></canvas>
+<canvas id="voyage" aria-hidden="true"></canvas>
+<div id="transit" aria-hidden="true"></div>
 <dialog id="map" aria-labelledby="map-title">
  <div class="map-header"><div><small>Packet journey / Simulation</small><h2 id="map-title">Network map</h2></div>
  <button class="close" aria-label="Close network map">×</button></div>

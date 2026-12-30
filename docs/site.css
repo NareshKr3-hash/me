@@ -284,7 +284,7 @@ html:has(dialog[open]){overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 
-#open-map{margin-left:1.2em;color:var(--a)}
+#enter-ride,#open-map{margin-left:1.2em;color:var(--a)}
 #map{box-sizing:border-box;width:min(1280px,97vw);max-width:100vw;height:min(900px,95svh);max-height:100svh;padding:0;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#0b2531,#02090f 78%);border-color:#244855}
 #map[open]{display:grid;grid-template-rows:auto 1fr auto auto}
 .map-header{padding:clamp(12px,3vh,32px) 4% 0}
@@ -339,3 +339,26 @@ html:has(dialog[open]){overflow:hidden}
  #map-status{font-size:12px}
 }
 @media(max-height:480px){#link-rate span{font-size:10px}#link-rate{gap:1px;min-height:30px}}
+
+body:not(.riding) :is(#voyage,#transit,#exit-ride,#open-map),
+.riding :is(#transition,#enter-ride,#home-link){display:none}
+#exit-ride{color:var(--a);white-space:nowrap}
+@media(max-width:380px){.riding header nav{gap:2vw;font-size:11px;left:45%}}
+/* The chapter UI sits in front of one continuous 3D scene. */
+.riding #voyage{z-index:0;position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.riding .scene{position:fixed;z-index:1;background:transparent;transform-origin:50% 50%;height:100svh}
+.riding .scene .art>img{opacity:0}
+.riding .scene .glow,.riding .scene .art:before,.riding .scene .art:after{display:none!important}
+.riding #security.block .art:after{display:grid!important}
+.riding #transit{position:fixed;left:50%;bottom:17%;transform:translateX(-50%);z-index:2;pointer-events:none;white-space:pre;text-align:center;font:500 clamp(11px,1.1vw,19px)/1.9 Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;text-shadow:0 1px 8px black}
+.riding #gateway small{color:#ffc17d}
+.riding #gateway .cta{background:#ffc17d}
+.riding #gateway .cta:hover{background:white}
+.riding #product{left:39%;text-shadow:0 2px 6px #000,0 0 12px #000}
+.riding #hops button,.riding #nodes button,.riding #checks span{background:#030c13bf;padding:4px 7px;border-radius:5px}
+.riding #hops b,.riding #nodes button,.riding #checks span{border-color:#8bf6ff88}
+.riding #identity #arm{opacity:.94}
+@media(max-aspect-ratio:5/4){
+ .riding #product{left:var(--pad)}
+ .riding #hops button,.riding #nodes button,.riding #checks span{padding:2px}
+}

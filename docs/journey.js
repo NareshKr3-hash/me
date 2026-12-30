@@ -686,9 +686,45 @@ document.addEventListener('keydown',e=>{
  if(Object.hasOwn(keys,e.key)){e.preventDefault();go(keys[e.key])}
 });
 
+// Solve the two fixed-length links for the scanner's position in the artwork.
+const upper=$('#upper'), fore=$('#fore'), wrist=$('#wrist'), beam=$('#beam');
+function poseArm(t){
+ const phase=t*2*Math.PI/7;
+ const sweep=Math.cos(phase);
+ const x=1163+14*sweep*sweep, y=291-105*sweep;
+ const dx=x-1269,dy=y-413;
+ const distance=Math.hypot(dx,dy);
+ const shoulder=Math.atan2(dy,dx)+Math.acos((distance**2+184**2-142**2)/(368*distance));
+ const ex=1269+184*Math.cos(shoulder),ey=413+184*Math.sin(shoulder);
+ const pose=(el,a,b,angle)=>el.setAttribute('transform',`translate(${a} ${b}) rotate(${angle*180/Math.PI})`);
+ pose(upper,1269,413,shoulder);
+ pose(fore,ex,ey,Math.atan2(y-ey,x-ex));
+ const tilt=.14*Math.cos(phase)*Math.exp(-12*Math.sin(phase)**2);
+ pose(wrist,x,y,tilt);
+ pose(beam,x,y,tilt);
+ beam.setAttribute('opacity',Math.min(1,Math.abs(Math.sin(phase))*3));
+}
+const playIdentity=rigs[1];
+rigs[1]=time=>positions[1]>=3?poseArm(time):playIdentity(time);
+let armFrame,armStart;
+function syncArm(){
+ cancelAnimationFrame(armFrame);
+ if(document.hidden)return;
+ const pose=rigs[active];
+ if(!pose)return;
+ if(reduced.matches){pose(1.75);return}
+ armStart=performance.now();
+ function tick(now){
+   pose((now-armStart)/1000);
+   armFrame=requestAnimationFrame(tick);
+ }
+ tick(armStart);
+}
+document.addEventListener('visibilitychange',syncArm);
+reduced.addEventListener('change',syncArm);
 // Project a curved fibre tunnel through a moving camera. Depth follows scroll
 // position, so the same path can be traversed in either direction.
-const canvas=$('canvas'),ctx=canvas.getContext('2d');
+const canvas=$('#transition'),ctx=canvas.getContext('2d');
 function flight(t,chapter){
  const w=canvas.width,h=canvas.height,pi=Math.PI;
  ctx.clearRect(0,0,w,h);
@@ -736,51 +772,23 @@ function flight(t,chapter){
  }
  ctx.restore();
 }
-// Solve the two fixed-length links for the scanner's position in the artwork.
-const upper=$('#upper'), fore=$('#fore'), wrist=$('#wrist'), beam=$('#beam');
-function poseArm(t){
- const phase=t*2*Math.PI/7;
- const sweep=Math.cos(phase);
- const x=1163+14*sweep*sweep, y=291-105*sweep;
- const dx=x-1269,dy=y-413;
- const distance=Math.hypot(dx,dy);
- const shoulder=Math.atan2(dy,dx)+Math.acos((distance**2+184**2-142**2)/(368*distance));
- const ex=1269+184*Math.cos(shoulder),ey=413+184*Math.sin(shoulder);
- const pose=(el,a,b,angle)=>el.setAttribute('transform',`translate(${a} ${b}) rotate(${angle*180/Math.PI})`);
- pose(upper,1269,413,shoulder);
- pose(fore,ex,ey,Math.atan2(y-ey,x-ex));
- const tilt=.14*Math.cos(phase)*Math.exp(-12*Math.sin(phase)**2);
- pose(wrist,x,y,tilt);
- pose(beam,x,y,tilt);
- beam.setAttribute('opacity',Math.min(1,Math.abs(Math.sin(phase))*3));
+
+let riding=false,ride,queued=false,position,goal,lastFrame=0;
+function switchMode(enabled){
+ riding=enabled;
+ document.body.classList.toggle('riding',riding);
+ if(riding&&!ride)ride=createVoyage($('#voyage'),$('#transit'),links,tasks);
+ position=undefined;
+ resize();
+ const focusTarget=riding?'#exit-ride':active===0?'#enter-ride':'#home-link';
+ $(focusTarget).focus({preventScroll:true});
 }
-const playIdentity=rigs[1];
-rigs[1]=time=>positions[1]>=3?poseArm(time):playIdentity(time);
-let armFrame,armStart;
-function syncArm(){
- cancelAnimationFrame(armFrame);
- if(document.hidden)return;
- const pose=rigs[active];
- if(!pose)return;
- if(reduced.matches){pose(1.75);return}
- armStart=performance.now();
- function tick(now){
-   pose((now-armStart)/1000);
-   armFrame=requestAnimationFrame(tick);
- }
- tick(armStart);
-}
-document.addEventListener('visibilitychange',syncArm);
-reduced.addEventListener('change',syncArm);
-let queued=false;
-function render(){
- queued=false;
- const height=chapters[0].getBoundingClientRect().height;
- const at=Math.max(0,Math.min(7,scrollY/height));
+$('#enter-ride').onclick=()=>switchMode(true);
+$('#exit-ride').onclick=()=>switchMode(false);
+function display(at,height){
  const index=Math.round(at);
  if(index!==active){
-   active=index; updateLink(index);
-   syncArm();
+   active=index;updateLink(index);syncArm();
    chapters.forEach((el,i)=>{
      el.inert=i!==index;
      if(i===index)stops[i].setAttribute('aria-current','step');
@@ -791,21 +799,61 @@ function render(){
  }
  for(const [i,s] of scenes.entries()){
    const diff=at-i;
-   s.style.visibility=Math.abs(diff)<1?'visible':'hidden';
-   s.style.opacity=reduced.matches?1:Math.max(0,1-Math.abs(diff)*1.8);
-   s.style.transform=reduced.matches?'none':'translateY('+diff*height+'px)';
+   if(!riding){
+     s.querySelector('.ping-target').style.opacity='';
+     s.style.visibility=Math.abs(diff)<1?'visible':'hidden';
+     s.style.opacity=reduced.matches?1:Math.max(0,1-Math.abs(diff)*1.8);
+     s.style.transform=reduced.matches?'none':'translateY('+diff*height+'px)';
+     continue;
+   }
+   const opacity=Math.max(0,1-Math.abs(diff)*4.6);
+   if(opacity)s.querySelector('.ping-target').style.opacity=Math.max(0,1-Math.abs(diff)*9.6);
+   s.style.visibility=opacity?'visible':'hidden';
+   s.style.opacity=opacity;
+   s.style.transform=reduced.matches?'none':'perspective(100vh) translateZ('+diff*95+'vh)';
  }
- flight(at%1,Math.floor(at));
+}
+
+function destination(){
+ const height=chapters[0].getBoundingClientRect().height;
+ goal=Math.max(0,Math.min(7,scrollY/height));
+ if(!riding){
+   display(goal,height);
+   flight(goal%1,Math.floor(goal));
+   return;
+ }
+ if(position===undefined||reduced.matches){
+   position=goal;display(position);ride.draw(position,0,0,true);
+ }else requestRide();
+}
+function requestRide(){
+ if(riding&&!queued&&!document.hidden){queued=true;requestAnimationFrame(frame)}
+}
+function frame(now){
+ queued=false;
+ if(!riding)return;
+ const dt=Math.min(.06,(now-lastFrame)/1000);
+ if(dt<.016&&!reduced.matches){requestRide();return}
+ lastFrame=now;
+ const distance=goal-position;
+ if(Math.abs(distance)<.0008||reduced.matches)position=goal;
+ else{
+   const speed=.63+Math.max(0,Math.abs(distance)-.9)*2.8;
+   position+=Math.sign(distance)*Math.min(speed*dt,Math.abs(distance)*(1-Math.exp(-dt*8)));
+ }
+ if(distance!==0)display(position);
+ ride.draw(position,now/1000,Math.min(1,Math.abs(distance)*4),reduced.matches);
+ if(!reduced.matches&&!document.hidden&&!$('dialog[open]'))requestRide();
 }
 function resize(){
- canvas.width=innerWidth;
- canvas.height=innerHeight;
- render();
+ if(riding)ride.resize();
+ else{canvas.width=innerWidth;canvas.height=innerHeight}
+ destination();
 }
-addEventListener('scroll',()=>{
- if(!queued){queued=true;requestAnimationFrame(render)}
-},{passive:true});
+addEventListener('scroll',destination,{passive:true});
 addEventListener('resize',resize);
+document.addEventListener('visibilitychange',requestRide);
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',requestRide));
 reduced.addEventListener('change',resize);
 resize();
 
