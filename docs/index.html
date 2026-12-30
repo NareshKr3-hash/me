@@ -7,8 +7,8 @@
 <meta name="description" content="Follow Naresh Kumar’s path through enterprise networking, cybersecurity and independent software projects.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="assets/nk.svg">
-<link rel="stylesheet" href="site.css?v=portfolio-5">
-<script defer src="journey.js?v=portfolio-5"></script>
+<link rel="stylesheet" href="site.css?v=workshop-3">
+<script defer src="journey.js?v=workshop-3"></script>
 </head>
 <body>
 <header>
@@ -29,11 +29,68 @@
  </div>
 </section>
 <section id="identity" aria-label="Identity">
- <div class="art"><img src="assets/2.webp" alt=""><i class="scan"></i></div>
+ <div class="art"><img src="assets/2.webp" alt="">
+ <svg id="arm" aria-hidden="true" viewBox="0 0 1366 768" preserveAspectRatio="none">
+  <defs>
+   <linearGradient id="alloy" x2="0" y2="1">
+    <stop stop-color="#11242d"/><stop offset=".13" stop-color="#607986"/>
+    <stop offset=".26" stop-color="#e2fafc"/><stop offset=".4" stop-color="#859ba6"/>
+    <stop offset=".74" stop-color="#2b3c47"/><stop offset=".94" stop-color="#0a151d"/><stop offset="1" stop-color="#52a7ae"/>
+   </linearGradient>
+   <linearGradient id="drum">
+    <stop stop-color="#0bb5c3"/><stop offset=".1" stop-color="#16252f"/><stop offset=".36" stop-color="#718492"/>
+    <stop offset=".45" stop-color="#bdcbd4"/><stop offset=".66" stop-color="#34424d"/><stop offset=".94" stop-color="#07141b"/><stop offset="1" stop-color="#7c959f"/>
+   </linearGradient>
+   <radialGradient id="hub" cx=".32" cy=".22" r=".8">
+    <stop stop-color="#748d98"/><stop offset=".55" stop-color="#243944"/><stop offset="1" stop-color="#050c14"/>
+   </radialGradient>
+   <linearGradient id="light">
+    <stop stop-color="#00edff" stop-opacity=".04"/><stop offset="1" stop-color="#59ffff" stop-opacity=".65"/>
+   </linearGradient>
+   <g id="bearing">
+    <circle r="31" fill="#071118" stroke="url(#alloy)" stroke-width="5"/>
+    <circle r="25" fill="url(#hub)" stroke="#69808a"/>
+    <circle r="19" fill="#071319" stroke="#0ce6ef" stroke-width="2" stroke-dasharray="45 6 8 3"/>
+    <circle r="13" fill="url(#alloy)"/><circle r="9" fill="url(#hub)"/>
+    <path d="M-4 0l2-4h4l2 4-2 4h-4z" fill="#03161c"/>
+   </g>
+   <g id="strut">
+    <path d="M10 -7 Q86 -63 169 -9" fill="none" stroke="#071218" stroke-width="9"/>
+    <path d="M10 -9 Q86 -65 169 -11" fill="none" stroke="#648491" stroke-width="2"/>
+    <path d="M14 21H164" stroke="#081116" stroke-width="14"/>
+    <rect x="23" y="16" width="133" height="9" fill="url(#alloy)"/>
+    <rect x="27" y="13" width="72" height="16" rx="3" fill="url(#alloy)"/>
+    <path d="M0 -19L40 -23 148 -17 184 -10V12L137 17H26L0 12Z" fill="url(#alloy)" stroke="#07161b" stroke-width="2"/>
+    <path d="M39 -9H134L144 6H48Z" fill="#102029" stroke="#7a939a"/>
+    <path d="M48 -4H102" stroke="#28f6ff" stroke-width="3"/>
+    <path d="M111 -5l4 7m3-7 4 7m3-7 4 7" stroke="#86a3aa" stroke-width="3"/>
+   </g>
+  </defs>
+  <ellipse cx="1266" cy="479" rx="91" ry="17" fill="#000" opacity=".7"/>
+  <path d="M1206 459Q1269 435 1332 459V475Q1269 497 1206 475Z" fill="url(#drum)" stroke="#08151b"/>
+  <ellipse cx="1269" cy="459" rx="63" ry="12" fill="url(#hub)" stroke="#acc4ca"/>
+  <path d="M1224 457L1245 410H1293L1314 457Q1269 471 1224 457Z" fill="url(#drum)"/>
+  <path d="M1224 454Q1269 467 1314 454" stroke="#4dffff" stroke-width="3" fill="none"/>
+  <use id="upper" href="#strut"/>
+  <use x="1269" y="413" href="#bearing"/>
+  <g id="fore"><use href="#strut" transform="scale(.772 .79)"/><use href="#bearing" transform="scale(.87)"/></g>
+  <g id="beam">
+   <path d="M-49 0L-188 -23V23Z" fill="url(#light)"/>
+   <path d="M-49 0H-276" stroke="#afffff" stroke-width="2"/>
+  </g>
+  <g id="wrist">
+   <rect x="-44" y="-15" width="45" height="30" rx="6" fill="url(#alloy)"/>
+   <rect x="-51" y="-11" width="9" height="22" rx="2" fill="#081b25" stroke="#85b3c3"/>
+   <path d="M-52 -8V8" stroke="#8fffff" stroke-width="4"/>
+   <path d="M-13 -13L-38 -25H-55L-63 -19M-13 13L-38 25H-55L-63 19" fill="none" stroke="url(#alloy)" stroke-width="7"/>
+   <use href="#bearing" transform="scale(.65)"/>
+  </g>
+ </svg></div>
  <div class="copy"><small>02　/　Identity</small><h2>About me</h2>
  <p>By day, I’m a corporate network engineer. By night, I channel my inner Tony Stark, training Anaya AI and building virtual networks in Neti-Verse.</p>
  <p>Why at night? Well, the day job pays for the workshop. And I’ve got to be Tony Stark before I can be Iron Man.</p>
- <a class="link" href="#career">View experience ↓</a></div>
+ <a class="link" href="#career">View experience ↓</a>
+ <button class="link" id="meet-ping" aria-haspopup="dialog">Meet Ping ↗</button></div>
 </section>
 <section id="career" aria-label="Career">
  <div class="art"><img src="assets/3.webp" alt=""><div id="hops"></div></div>
@@ -83,6 +140,7 @@
 <canvas aria-hidden="true"></canvas>
 <footer>
  <output>01 / 08</output><nav aria-label="Chapters" id="rail"></nav>
+ <button id="hunt" aria-haspopup="dialog">Find Ping</button>
  <button id="next">Scroll ↓</button><button id="term" aria-label="Open terminal" title="Terminal (backtick)">&gt;_</button>
 </footer>
 <dialog id="history" aria-labelledby="history-title">

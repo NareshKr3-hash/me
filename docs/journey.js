@@ -63,6 +63,166 @@ function show(category,title,rows,url){
   details.showModal();
   details.scrollTop=0;
 }
+const introduction=[
+ ['Tony Stark had JARVIS. I’ve got Ping.','I named my workshop assistant after the first command I run when something stops responding.'],
+ ['His first assignment','Scan my fingerprint and let me into the workshop. So far, he’s confirmed I’m reachable.']
+];
+// Each hiding place has separate desktop and portrait coordinates (percent).
+const tasks=[
+ ['Gateway','Testing the cable connection','Eight wires, one link light. I’m checking the latch one last time.','Look near the switch.',[711,347,613,222,93,7,10,6.4]],
+ ['Identity','Scanning fingerprints','Identity confirmed. You’re still reachable.','Tap the workshop assistant beside the fingerprint.',null],
+ ['Career','Tracing the next hop','I traced Naresh’s route from the service desk to network engineering. It took a few more hops than I expected.','Follow the illuminated route.',[550,289,608,211,52,10,2,5.5]],
+ ['Network','Tuning the wireless signal','I turned my antenna three degrees. Please run another heat map.','Follow the rings around the access point.',[727,253,620,251,69,6,7,5.8]],
+ ['Firewall','Inspecting a packet','The firewall let this one through. I’m still checking it for crumbs.','Check the packet approaching the first gate.',[313,314,241,256,56,25,3,4.9]],
+ ['Projects','Soldering a chip','Anaya asked for more memory. I’m doing what I can with a soldering iron.','Check the circuit board.',[727,297,647,283,51,12,-4,6.2]],
+ ['Credentials','Reviewing the training record','I’ve memorised the routing table. Apparently the exam has other questions.','Look beside the training material.',[699,291,636,179,77,2,25,7.4]],
+ ['Destination','Sending a hello','I sent a SYN. Now I’m waiting for a SYN-ACK.','Look beside a cable connector.',[145,240,218,269,57,5,6,5.3]]
+];
+const huntKey='nk.findPing.v1';
+let saved;
+try{saved=JSON.parse(localStorage.getItem(huntKey))}catch{}
+const found=new Set(tasks.map((_,i)=>i).filter(i=>Array.isArray(saved)&&saved.includes(i)));
+const complete=()=>found.size===tasks.length;
+function refreshHunt(){
+ $('#hunt').textContent=(found.size?'Ping ':'Find Ping ')+(complete()?'✓':found.size+'/'+tasks.length);
+ $('#hunt').ariaLabel='Find Ping · '+found.size+' of '+tasks.length+' found';
+
+}
+function award(){
+ const badge=document.createElement('span');
+ badge.className='ping-badge';
+ badge.textContent='✧  Packet detective  ·  8/8';
+ $('#info').prepend(badge);
+}
+function progress(){
+ const done=complete();
+ show('Workshop / '+found.size+' of '+tasks.length,done?'Bounty claimed':'Find Ping',[
+  done?['Badge unlocked · Packet detective','Eight replies, zero packet loss. Ping left you a message in the portfolio terminal. Enter “ping ping” to read it.']:
+  ['One robot, eight jobs','Find the moving robot arm in each chapter and tap it. Choose a chapter below to visit it. Find all eight to unlock a secret terminal message.']
+ ]);
+ if(done)award();
+ const grid=document.createElement('div');
+ grid.id='hunt-grid';$('#info').append(grid);
+ tasks.forEach(([name],i)=>{
+   const b=button('#hunt-grid',(found.has(i)?'✓ ':number(i)+' ')+name,()=>{details.close();go(i)});
+   b.classList.toggle('collected',found.has(i));
+ });
+ if(done)button('#info','Open terminal ↗',()=>{details.close();$('#term').click()}).className='link';
+ else if(!found.has(active)){
+   const hint=button('#info','Hint for '+tasks[active][0],()=>{hint.textContent=tasks[active][3];hint.disabled=true});
+   hint.className='link';
+ }
+}
+$('#hunt').onclick=progress;
+function collect(i){
+ const repeat=found.has(i);
+ found.add(i);
+ try{localStorage.setItem(huntKey,JSON.stringify([...found]))}catch{}
+ refreshHunt();
+ const [name,task,line]=tasks[i];
+ const rows=i===1?[...introduction]:[[task,'“'+line+'”']];
+ if(complete())rows.push(['Bounty claimed · Packet detective','You found all eight. Type “ping ping” in the portfolio terminal for a message from Ping.']);
+ show(name+' / '+found.size+' of 8',i===1?'Meet Ping':repeat?'Ping’s still here':'You found Ping',rows);
+ if(complete())award();
+ button('#info',complete()?'Open terminal ↗':'View hunt progress ↗',()=>{
+   if(complete()){details.close();$('#term').click()}else progress();
+ }).className='link';
+}
+// Mount and work surface coordinates are measured in an 800 × 450 view of each photo.
+// The final values set link length, tool travel along the surface and cycle time.
+const rigs=[];
+tasks.forEach(([name,,,,mount],i)=>{
+ const hit=button('#'+chapters[i].id+' .art','',()=>collect(i));
+ hit.className='ping-target';
+ hit.ariaLabel='Find Ping in '+name;
+ hit.setAttribute('aria-haspopup','dialog');
+ if(!mount){
+   $('#meet-ping').onclick=()=>collect(i);
+   return;
+ }
+ const [bx,by,tx,ty,length,sx,sy,period]=mount;
+ const facing=tx>bx?-1:1, size=length/65;
+ const light=['#77fbff','','#35f5ff','#28ffee','#66ffbd','#ffc388','#5cffe7','#70ffff'][i];
+ const art=hit.parentElement,img=art.querySelector('img');
+ hit.innerHTML=`<svg aria-hidden="true" viewBox="-150 -190 240 260" preserveAspectRatio="none" style="color:${light}">
+   <ellipse cx="2" cy="1" rx="29" ry="5" fill="#000b"/>
+   <g class="reflection" opacity=".27">
+    <path d="M-18 3L-12 32H13L18 3Z" fill="url(#drum)"/>
+    <ellipse cy="5" rx="16" ry="2" fill="currentColor"/>
+   </g>
+   <ellipse cx="34" cy="-3" rx="5" ry="1.7" fill="#03070b" stroke="#445260"/>
+   <path d="M14 -5C26 -5 31 6 34 -3" fill="none" stroke="#040d12" stroke-width="3"/>
+   <path d="M14 -6C26 -6 31 5 34 -4" fill="none" stroke="#516471" stroke-width=".75"/>
+   <ellipse cy="-1" rx="21" ry="4" fill="url(#drum)" stroke="#080e14"/>
+   <path d="M-16 -2L-14 -9L-8 -18H8L14 -9L16 -2Q0 3 -16 -2" fill="url(#drum)" stroke="#10191e"/>
+   <path d="M-14 -6Q0 -3 14 -6" stroke="currentColor" fill="none" opacity=".6"/>
+   <use class="link-a" href="#strut"/>
+   <use href="#bearing" transform="translate(0 -17) scale(.3)"/>
+   <g class="link-b">
+    <use href="#strut" transform="scale(.353 .25)"/>
+    <use href="#bearing" transform="scale(.26)"/>
+   </g>
+   <g class="nozzle">
+    <rect x="0" y="-4" width="12" height="8" rx="2" fill="url(#alloy)"/>
+    <path d="M11 -3L19 -1V1L11 3Z" fill="url(#alloy)"/>
+    <use href="#bearing" transform="scale(.19)"/>
+   </g>
+   <g class="glint">
+    <path class="ray" stroke="currentColor" stroke-width=".95"/>
+    <g class="spot">
+     <ellipse rx="7" ry="3" fill="currentColor" opacity=".4"/>
+     <circle r="1.6" fill="white"/>
+     ${i===5?'<path d="M-1 -4l-3 -6M-4 -2l-9 -5M2 -2l1 -5" stroke="#ffc370"/>':
+       i===3?'<ellipse class="echo" rx="19" ry="8" fill="none" stroke="currentColor"/>':
+       i===6?'<path d="M-69 0H9" stroke="currentColor" stroke-width="1.2"/>':''}
+    </g>
+   </g>
+ </svg>`;
+ const svg=hit.firstChild;
+ // Match object-fit and object-position, including mobile crops. Keep the target
+ // large enough to touch without rescaling the hardware independently.
+ function align(){
+   const style=getComputedStyle(img),w=img.clientWidth,h=img.clientHeight;
+   const cover=style.objectFit==='cover', ratio=img.naturalWidth/img.naturalHeight||16/9;
+   const iw=cover?Math.max(w,h*ratio):w,ih=cover?Math.max(h,w/ratio):h;
+   const [px,py]=style.objectPosition.split(' ').map(parseFloat);
+   const ax=iw/800,ay=ih/450;
+   const cx=bx+(tx-bx)*(i===3?.32:i===7?.5:.2),cy=by-length*(i===7?.22:.61);
+   const hw=Math.max(44,1.55*length*ax),hh=Math.max(44,(i===7?1.2:1.52)*length*ay);
+   Object.assign(hit.style,{left:((w-iw)*px/100+cx*ax)+'px',top:((h-ih)*py/100+cy*ay)+'px',width:hw+'px',height:hh+'px'});
+   Object.assign(svg.style,{width:240*ax*size+'px',height:260*ay*size+'px',
+    left:(hw/2+(bx-cx-(facing===1?150:90)*size)*ax)+'px',top:(hh/2+(by-cy-190*size)*ay)+'px',
+    transform:'scaleX('+facing+')'});
+ }
+ new ResizeObserver(align).observe(img);
+ img.addEventListener('load',align);
+ align();
+ const get=s=>svg.querySelector('.'+s);
+ const a=get('link-a'),b=get('link-b'),tool=get('nozzle'),ray=get('ray'),spot=get('spot'),glint=get('glint'),echo=get('echo');
+ const point=(el,x,y,r)=>el.setAttribute('transform',`translate(${x} ${y}) rotate(${r*180/Math.PI})`);
+ rigs[i]=time=>{
+   const t=time/period%1, phase=t*2*Math.PI;
+   // Pause on each solder pad. Other tools sweep continuously.
+   const scan=i===5?Math.tanh(4*Math.sin(phase)):Math.sin(phase);
+   const lift=Math.max(0,Math.cos(phase))**4;
+   const x=(tx-bx+sx*scan)*facing/size,y=(ty-by+sy*scan)/size;
+   const angle=[2.9,0,2.6,2.7,2.75,2.35,3,2.24][i]+.08*scan;
+   const ux=Math.cos(angle),uy=Math.sin(angle);
+   const reach=(i===5?20:26)+lift*13;
+   const wx=x-reach*ux,wy=y-reach*uy;
+   // Equal length links bend away from the workpiece.
+   const shoulder=Math.atan2(wy+17,wx)+Math.acos(Math.min(1,Math.hypot(wx,wy+17)/130));
+   const ex=65*Math.cos(shoulder),ey=-17+65*Math.sin(shoulder);
+   a.setAttribute('transform',`translate(0 -17) rotate(${shoulder*180/Math.PI}) scale(.35326 .28)`);
+   point(b,ex,ey,Math.atan2(wy-ey,wx-ex));
+   point(tool,wx,wy,angle);
+   ray.setAttribute('d',`M${wx+19*ux} ${wy+19*uy}L${x} ${y}`);
+   point(spot,x,y,0);
+   glint.setAttribute('opacity',(1-lift)*(i===5?.62+.37*Math.sin(phase*23):.85));
+   if(echo)echo.setAttribute('transform','scale('+(1+.55*scan)+')');
+ };
+});
+refreshHunt();
 const jobs=[
  {
   title:'Customer Technical Support',dates:'Mar 2018 – Sep 2018',company:'Concentrix',
@@ -285,7 +445,8 @@ $('form').onsubmit=e=>{
    terminal.close();
    if(commands.has(cmd))go(commands.get(cmd));
  }else{
-   log.textContent=cmd==='clear'?'':log.textContent+'\n\n$ '+cmd+'\n'+(cmd==='help'?help:'Unknown command. Type help.');
+   const reply=cmd==='ping ping'?(complete()?'8 sent · 8 received · 0% loss\n\nPing > You found me on every shift. I’ve added you to my trusted devices.\n\n— Ping, employee of the packet':'Ping is out on a job. Find him in all eight chapters first.'):cmd==='help'?help:'Unknown command. Type help.';
+   log.textContent=cmd==='clear'?'':log.textContent+'\n\n$ '+cmd+'\n'+reply;
    log.scrollTop=log.scrollHeight;
  }
 };
@@ -346,6 +507,40 @@ function flight(t,chapter){
  }
  ctx.restore();
 }
+// Solve the two fixed-length links for the scanner's position in the artwork.
+const upper=$('#upper'), fore=$('#fore'), wrist=$('#wrist'), beam=$('#beam');
+function poseArm(t){
+ const phase=t*2*Math.PI/7;
+ const sweep=Math.cos(phase);
+ const x=1163+14*sweep*sweep, y=291-105*sweep;
+ const dx=x-1269,dy=y-413;
+ const distance=Math.hypot(dx,dy);
+ const shoulder=Math.atan2(dy,dx)+Math.acos((distance**2+184**2-142**2)/(368*distance));
+ const ex=1269+184*Math.cos(shoulder),ey=413+184*Math.sin(shoulder);
+ const pose=(el,a,b,angle)=>el.setAttribute('transform',`translate(${a} ${b}) rotate(${angle*180/Math.PI})`);
+ pose(upper,1269,413,shoulder);
+ pose(fore,ex,ey,Math.atan2(y-ey,x-ex));
+ const tilt=.14*Math.cos(phase)*Math.exp(-12*Math.sin(phase)**2);
+ pose(wrist,x,y,tilt);
+ pose(beam,x,y,tilt);
+ beam.setAttribute('opacity',Math.min(1,Math.abs(Math.sin(phase))*3));
+}
+let armFrame,armStart;
+function syncArm(){
+ cancelAnimationFrame(armFrame);
+ if(document.hidden)return;
+ const pose=active===1?poseArm:rigs[active];
+ if(!pose)return;
+ if(reduced.matches){pose(1.75);return}
+ armStart=performance.now();
+ function tick(now){
+   pose((now-armStart)/1000);
+   armFrame=requestAnimationFrame(tick);
+ }
+ tick(armStart);
+}
+document.addEventListener('visibilitychange',syncArm);
+reduced.addEventListener('change',syncArm);
 let queued=false;
 function render(){
  queued=false;
@@ -354,6 +549,7 @@ function render(){
  const index=Math.round(at);
  if(index!==active){
    active=index;
+   syncArm();
    chapters.forEach((el,i)=>{
      el.inert=i!==index;
      if(i===index)stops[i].setAttribute('aria-current','step');
