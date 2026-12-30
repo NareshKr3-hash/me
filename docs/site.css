@@ -266,10 +266,16 @@ html:has(dialog[open]){overflow:hidden}
 #hunt:hover,#hunt-grid .collected{color:var(--a)}
 #hunt-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:20px}
 #hunt-grid button{font-size:clamp(13px,3vw,16px);border:1px solid #36515a;border-radius:7px;text-align:left;padding:.75em .55em}
-.ping-target{position:absolute;transform:translate(-50%,-50%);min-width:44px;min-height:44px;border-radius:25%;z-index:1}
+.ping-target{color:#74fffa;position:absolute;transform:translate(-50%,-50%);min-width:44px;min-height:44px;border-radius:25%;z-index:1}
 .ping-target svg{position:absolute;pointer-events:none;overflow:visible}
 .ping-target .glint{filter:drop-shadow(0 0 3px currentColor)}
 .ping-target .reflection{filter:blur(3px)}
+#security .ping-target{left:92%;top:54.2%;transform:translate(-50%,-70%);width:min(12%,20svh);height:14%;color:#72ffdb}
+#security .ping-target svg{width:100%;height:auto;left:0;top:70%;transform:translateY(-85.55%)}
+.ping-target .eyes,#wrist .eyes{filter:drop-shadow(0 0 3px currentColor)}
+#security.block .ping-target{color:#ff9188}
+#security.block .link-b{filter:hue-rotate(176deg)}
+#security.block .visor{color:#79eefc}
 #identity .ping-target{left:90%;top:43%;width:16%;height:42%;border-radius:20%}
 .ping-badge{display:inline-block;color:#9fffea;border:1px solid #34bcb0;border-radius:2em;padding:.6em 1em;background:#083435;font:600 13px Consolas,monospace;margin-top:1.5em}
 @media(max-aspect-ratio:5/4){
