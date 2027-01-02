@@ -113,7 +113,7 @@ p{margin-top:.8em;text-wrap:pretty}
 }
 #projects .copy{top:15%}
 #products{margin-top:4svh;width:23vw}
-#products button{display:flex;justify-content:space-between;border-bottom:1px solid #aaa;width:100%;font-size:calc(2.16 * var(--u));font-weight:550;line-height:8.5svh}
+#products button{display:flex;justify-content:space-between;border-bottom:1px solid #aaa;width:100%;font-size:calc(2.16 * var(--u));font-weight:550;line-height:7.2svh}
 #products button:after{content:"↗";font-weight:400}
 #products button:has(span):after{display:none}
 #products button span{font-size:.48em;font-weight:500;letter-spacing:.02em}
@@ -236,7 +236,7 @@ html:has(dialog[open]){overflow:hidden}
  #decision{width:100%;font-size:.92em;margin-top:1.4em}
  #security p{max-width:none}
  #products{width:100%;margin-top:2svh}
- #products button{font-size:1.2em;line-height:5.7svh}
+ #products button{font-size:1.2em;line-height:5svh}
  #product{left:var(--pad);top:auto;bottom:12%;font-size:.9em}
  #projects .art{height:41%}
  #projects .art:after{content:"";position:absolute;inset:0;background:linear-gradient(45deg,black 10%,transparent 80%)}

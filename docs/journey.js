@@ -602,15 +602,16 @@ const projects=[
  ['Anaya AI','AI language model · 1B parameters','I’m developing Anaya, a language model that follows conversations, incorporates corrections and answers questions about relationships and sequences. She can use calculation tools to solve arithmetic word problems.','AI research',null,
    ['Model sizes','Anaya has approximately 1 billion parameters. I am also working with two smaller models of 360 million and 651 million parameters. After each training round, I repeat earlier questions and introduce new ones to test reasoning and retention.']],
  ['Neti-Verse','Browser-based network simulator','In Neti-Verse, you can configure routers and switches in a browser and follow a packet across the topology to identify where it drops. It includes labs on VLANs, routing and failover, plus practice exams for CCNA and CCNP ENCOR.','Networking','https://neti-verse.buzz/'],
- ['Sniffra','Coming soon'],
+ ['AFO','All for One · Home media server','I built All for One so a spare Android phone or Windows PC can serve a media library over home Wi-Fi. The Android TV and Google TV client discovers nearby servers, so viewers can select one with the remote without typing an IP address.','Home networking','https://github.com/NareshKr3-hash/All-for-One/releases/latest'],
  ['Windows Flash','PC cleaner for Windows 10 and 11','Windows Flash combines a cleanup utility for Windows 10 and 11 with step-by-step guides for diagnosing slow PCs.','Windows utility','https://nareshkr3-hash.github.io/Windows-Flash/'],
- ['SkimMail','Gmail storage visualisation','SkimMail maps Gmail storage by sender so you can identify which messages occupy the most space and organise them in groups. The full Windows edition also supports reading and replying to messages.','Windows app','https://nareshkr3-hash.github.io/SkimMail/']
+ ['SkimMail','Gmail storage visualisation','SkimMail maps Gmail storage by sender so you can identify which messages occupy the most space and organise them in groups. The full Windows edition also supports reading and replying to messages.','Windows app','https://nareshkr3-hash.github.io/SkimMail/'],
+ ['Sniffra','Coming soon']
 ];
 function project(i){
- $('#projects .ping-target').style.color=['#c49aff','#89ccff','#ffb68c','#9bffde','#fd8ddd'][i];
+ $('#projects .ping-target').style.color=['#c49aff','#89ccff','#64eeff','#9bffde','#fd8ddd','#ffb68c'][i];
  select('#products',i);
  const [name,subtitle,desc,status,url,extra]=projects[i];
- $('#chip').style.filter='hue-rotate('+[0,-40,65,162,-96][i]+'deg)';
+ $('#chip').style.filter='hue-rotate('+[0,-40,-70,162,-96,65][i]+'deg)';
  $('#summary').innerHTML='<h3>'+name+'</h3><p>'+subtitle+'</p>';
  const visit=$('#visit'), explore=$('#explore');
  visit.hidden=!url;
