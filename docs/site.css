@@ -123,7 +123,7 @@ p{margin-top:.8em;text-wrap:pretty}
 #product{left:37%;top:70%}
 #summary p,#product .link{margin-top:.45em}
 #projects .glow{left:64%;top:43%;width:17%;height:23%}
-#chip{transition:filter .6s}
+#chip{filter:hue-rotate(-70deg)}
 #credentials .copy{top:15%}
 dl{margin-top:4svh;width:36vw}
 dt{margin:.8em 0 .35em}
@@ -267,11 +267,13 @@ html:has(dialog[open]){overflow:hidden}
 #hunt-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:20px}
 #hunt-grid button{font-size:clamp(13px,3vw,16px);border:1px solid #36515a;border-radius:7px;text-align:left;padding:.75em .55em}
 .ping-target{color:#74fffa;position:absolute;transform:translate(-50%,-50%);min-width:44px;min-height:44px;border-radius:25%;z-index:1}
-.ping-target svg{position:absolute;pointer-events:none;overflow:visible}
+/* Keep the base on its perch and leave the button's touch area intact. */
+.ping-target svg{position:absolute;pointer-events:none;overflow:visible;transform-origin:50% 85.55%;--hunt-scale:.375}
+@media(max-width:600px){.ping-target svg{--hunt-scale:.425}}
 .ping-target .glint{filter:drop-shadow(0 0 3px currentColor)}
 .ping-target .reflection{filter:blur(3px)}
 #security .ping-target{left:92%;top:54.2%;transform:translate(-50%,-70%);width:min(12%,20svh);height:14%;color:#72ffdb}
-#security .ping-target svg{width:100%;height:auto;left:0;top:70%;transform:translateY(-85.55%)}
+#security .ping-target svg{width:100%;height:auto;left:0;top:70%;transform:translateY(-85.55%) scale(var(--hunt-scale))}
 .ping-target .eyes{filter:drop-shadow(0 0 3px currentColor)}
 #security.block .ping-target{color:#ff9188}
 #security.block .link-b{filter:hue-rotate(176deg)}

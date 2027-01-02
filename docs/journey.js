@@ -368,7 +368,7 @@ function playfulPing(hit,i){
    const left=Math.max(23,Math.min(w-23,(w-iw)*px/100+anchorX*iw/800));
    const top=(h-ih)*py/100+y*ih/450;
    Object.assign(hit.style,{left:left+'px',top:(top-size*(hasArm?.32:.25))+'px',width:Math.max(44,size*.82)+'px',height:Math.max(44,size*.64)+'px'});
-   Object.assign(svg.style,{width:size+'px',left:'50%',top:'50%',transform:hasArm?'translate(-50%,-48.58%)':'translate(-50%,-56.67%)'});
+   Object.assign(svg.style,{width:size+'px',left:'50%',top:'50%',transform:hasArm?'translate(-50%,-48.58%) scale(var(--hunt-scale))':'translate(-50%,-56.67%) scale(var(--hunt-scale))'});
  }
  alignTargets[i]=align;
  new ResizeObserver(align).observe(img);
@@ -611,7 +611,6 @@ function project(i){
  $('#projects .ping-target').style.color=['#c49aff','#89ccff','#64eeff','#9bffde','#fd8ddd','#ffb68c'][i];
  select('#products',i);
  const [name,subtitle,desc,status,url,extra]=projects[i];
- $('#chip').style.filter='hue-rotate('+[0,-40,-70,162,-96,65][i]+'deg)';
  $('#summary').innerHTML='<h3>'+name+'</h3><p>'+subtitle+'</p>';
  const visit=$('#visit'), explore=$('#explore');
  visit.hidden=!url;
