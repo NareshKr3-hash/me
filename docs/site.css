@@ -263,6 +263,22 @@ html:has(dialog[open]){overflow:hidden}
  header img{min-width:0}#decision{font-size:2.2svh}
 }
 #hunt{white-space:nowrap;font:inherit;font-size:.85em;color:#a5d8df}
+#hunt-clock:not(:empty){display:block;margin-top:.15em;color:var(--a);font:500 .95em Consolas,monospace}
+.hunt-stats{display:flex;gap:1em;border-block:1px solid #285054;margin:1.2em 0;padding:1em 0;color:#bad4d7;font-size:14px}
+.hunt-stats>div{flex:1}
+.hunt-stats strong{display:block;margin-top:.3em;color:white;font:600 clamp(16px,4.8vw,27px) Consolas,monospace}
+.hunt-stats>div:first-child strong,.hunt-stats.record>div:last-child{color:var(--a)}
+#info .hunt-stats+h3{border:0;padding-top:0;margin-top:.7em}
+#info .hunt-stats+.ping-badge{margin-top:0}
+#hunt-actions{display:flex;align-items:center;gap:1.2em;margin-top:1em;font-size:15px}
+#hunt-actions button:first-child{background:var(--a);color:#001112;padding:.65em 1.15em;border-radius:2em;font-weight:650}
+#hunt-actions button:last-child{border-bottom:1px solid}
+#info #hunt-actions+h3{padding-top:.65em;margin-top:.85em}
+@media(max-width:420px){
+ #details:has(.hunt-stats) h2{font-size:26px}
+ #hunt-actions,.hunt-stats{font-size:13px}
+ #hunt-actions{gap:.8em}
+}
 #hunt:hover,#hunt-grid .collected{color:var(--a)}
 #hunt-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:20px}
 #hunt-grid button{font-size:clamp(13px,3vw,16px);border:1px solid #36515a;border-radius:7px;text-align:left;padding:.75em .55em}

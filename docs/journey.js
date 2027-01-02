@@ -200,21 +200,66 @@ const positions=spots.map((options,i)=>{
  const n=saved?.positions?.[i];
  return Number.isInteger(n)&&options[n]?n:i===1?nextSpot(i):0;
 });
+// Keep pre-timer finds without giving a partially completed round a head start.
+const complete=()=>found.size===tasks.length;
+const bestKey=huntKey+'.bestMs';
+function readBest(){
+ try{
+   const value=Number(localStorage.getItem(bestKey));
+   if(Number.isSafeInteger(value)&&value>0)return value;
+ }catch{}
+ return null;
+}
+let bestMs=readBest();
+let startedAt=found.size&&!complete()&&saved?.startedAt>0&&Number.isSafeInteger(saved.startedAt)&&saved.startedAt<=Date.now()?saved.startedAt:null;
+let resultMs=complete()&&saved?.resultMs>0&&Number.isSafeInteger(saved.resultMs)?saved.resultMs:null;
+let clockInterval;
 saveRound();
 const currentSpot=i=>spots[i][positions[i]];
 function saveRound(){
- try{localStorage.setItem(huntKey,JSON.stringify({found:[...found],positions}))}catch{}
+ try{localStorage.setItem(huntKey,JSON.stringify({found:[...found],positions,startedAt,resultMs}))}catch{}
 }
 const alignTargets=[];
-const complete=()=>found.size===tasks.length;
+function huntTime(ms,precise=false){
+ const seconds=Math.floor(ms/1000);
+ const pair=n=>String(n).padStart(2,'0');
+ const hours=Math.floor(seconds/3600);
+ return (hours?hours+':':'')+pair(Math.floor(seconds/60)%60)+':'+pair(seconds%60)+(precise?'.'+String(ms%1000).padStart(3,'0'):'');
+}
+function tickHunt(){
+ const elapsed=resultMs??(startedAt===null?null:Math.max(0,Date.now()-startedAt));
+ const clock=elapsed===null?'':huntTime(elapsed);
+ $('#hunt-clock').textContent=clock;
+ const display=$('#hunt-elapsed');
+ if(display)display.textContent=resultMs!==null?huntTime(resultMs,true):clock||'00:00';
+}
 function refreshHunt(){
- $('#hunt').textContent=(found.size?'Ping ':'Find Ping ')+(complete()?'✓':found.size+'/'+tasks.length);
+ $('#hunt span').textContent=(found.size?'Found ':'Find Ping ')+found.size+'/'+tasks.length;
  $('#hunt').ariaLabel='Find Ping · '+found.size+' of '+tasks.length+' found';
+ clearInterval(clockInterval);
+ tickHunt();
+ if(startedAt!==null)clockInterval=setInterval(tickHunt,1000);
+}
+function huntStats(record=false){
+ const stats=document.createElement('div');
+ stats.className='hunt-stats';
+ if(found.size&&startedAt===null&&resultMs===null){
+   stats.textContent='This hunt began before timing was available. Play again after finishing to set a time.';
+ }else{
+   stats.innerHTML='<div>'+(complete()?'Your time':'Elapsed')+'<strong id="hunt-elapsed"></strong></div>'+
+     '<div>'+(record?'New best!':'Personal best')+'<strong>'+(bestMs===null?'—':huntTime(bestMs,true))+'</strong></div>';
+   stats.classList.toggle('record',record);
+ }
+ $('#info').prepend(stats);
+ tickHunt();
 }
 function completionActions(){
- button('#info','Open terminal ↗',()=>{details.close();$('#term').click()}).className='link';
- const replay=button('#info','Play again',()=>{
+ const actions=document.createElement('div');
+ actions.id='hunt-actions';
+ $('.ping-badge').after(actions);
+ button('#hunt-actions','Play again',()=>{
    found.clear();
+   startedAt=resultMs=null;
    spots.forEach((options,i)=>{
      positions[i]=nextSpot(i,positions[i]);
      alignTargets[i]();
@@ -224,21 +269,21 @@ function completionActions(){
    details.close();
    go(0);
  });
- replay.className='link';
- replay.style.marginInlineStart='1.25em';
+ button('#hunt-actions','Open terminal ↗',()=>{details.close();$('#term').click()});
 }
 function award(){
  const badge=document.createElement('span');
  badge.className='ping-badge';
  badge.textContent='✧  Packet detective  ·  8/8';
- $('#info').prepend(badge);
+ $('.hunt-stats').after(badge);
 }
 function progress(){
  const done=complete();
  show('Workshop / '+found.size+' of '+tasks.length,done?'Bounty claimed':'Find Ping',[
-  done?['Badge unlocked · Packet detective','Eight replies, zero packet loss. Ping left you a message in the portfolio terminal. Enter “ping ping” to read it.']:
-  ['Where’s Ping?','Ping moves to a new hiding spot in every chapter when you play again. Tap him when you spot him. Find all eight to unlock a secret terminal message.']
+  done?['Eight replies, zero packet loss','Type “ping ping” in the terminal to read Ping’s secret message.']:
+  ['Where’s Ping?','Tap Ping once in each chapter. The clock runs from your first find to your eighth, even across reloads. Your best time stays in this browser.']
  ]);
+ huntStats();
  if(done)award();
  const grid=document.createElement('div');
  grid.id='hunt-grid';$('#info').append(grid);
@@ -246,6 +291,11 @@ function progress(){
    const b=button('#hunt-grid',(found.has(i)?'✓ ':number(i)+' ')+name,()=>{details.close();go(i)});
    b.classList.toggle('collected',found.has(i));
  });
+ if(found.size===tasks.length-1){
+   const missing=document.createElement('p');
+   missing.textContent='Still hiding in '+tasks.find((_,i)=>!found.has(i))[0]+'.';
+   $('#info').append(missing);
+ }
  if(done)completionActions();
  else if(!found.has(active)){
    const hint=button('#info','Hint for '+tasks[active][0],()=>{hint.textContent=currentSpot(active)[1];hint.disabled=true});
@@ -255,16 +305,32 @@ function progress(){
 $('#hunt').onclick=progress;
 function collect(i){
  const repeat=found.has(i);
+ const now=Date.now();
+ if(!found.size)startedAt=now;
  found.add(i);
+ let record=false;
+ if(complete()&&startedAt!==null){
+   resultMs=Math.max(1,now-startedAt);
+   startedAt=null;
+   bestMs=readBest()??bestMs;
+   if(bestMs===null||resultMs<bestMs){
+     record=true;
+     bestMs=resultMs;
+     try{localStorage.setItem(bestKey,String(bestMs))}catch{}
+   }
+ }
  saveRound();
  refreshHunt();
  const [name,task,line]=tasks[i];
  const rows=i===1&&positions[1]>=3?[['Scanner mode','“No fingerprints on file. Just a few perfectly good claw marks.”']]:[[task,'“'+line+'”']];
- if(complete())rows.push(['Bounty claimed · Packet detective','You found all eight. Type “ping ping” in the portfolio terminal for a message from Ping.']);
- show(name+' / '+found.size+' of 8',repeat?'Ping’s still here':'You found Ping',rows);
+ show(name+' / '+found.size+' of 8',repeat?'Ping’s still here':complete()?'All eight found!':'You found Ping',rows);
+ huntStats(record);
  if(complete()){
    award();
    completionActions();
+   const message=document.createElement('p');
+   message.textContent='Type “ping ping” in the terminal to read Ping’s secret message.';
+   $('#info').append(message);
  }else button('#info','View hunt progress ↗',progress).className='link';
 }
 const rigs=[];
